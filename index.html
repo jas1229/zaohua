@@ -1,0 +1,1916 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>造化·草庐卷</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600&family=ZCOOL+XiaoWei&display=swap" media="print" onload="this.media='all'">
+<style>
+/* 版式：左图右案。左边是会呼吸的灵气地图，右边是行动案台，底下一排手牌。
+   单一夜色主题：磁青纸、泥金字、石绿灵气，像在灯下读一卷写经。 */
+:root{
+  color-scheme: dark;
+  --bg:#0d1423;
+  --bg-hi:#16213b;
+  --panel:#131c30;
+  --raise:#1a253d;
+  --line:#2a3757;
+  --line-2:#3a4a70;
+  --ink:#ece4cf;
+  --ink-2:#b9b19c;
+  --ink-3:#857f6f;
+  --gold:#d9b660;
+  --gold-rgb:217,182,96;
+  --gold-dim:#8c7640;
+  --jade:#63d3ae;
+  --jade-rgb:99,211,174;
+  --cinnabar:#e2654d;
+  --azure:#86acdf;
+  --scrim:rgba(4,7,14,.74);
+  --t-shan:#1d2438; --t-lin:#15281f; --t-gu:#183424; --t-shui:#10253d; --t-tan:#0e2c42; --t-ping:#25211a; --t-zong:#2d2436; --t-tian:#2a2c16;
+  --f-brush:"Ma Shan Zheng","Kaiti SC","STKaiti","KaiTi",serif;
+  --f-title:"ZCOOL XiaoWei","Songti SC","STSong",serif;
+  --f-body:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+  --cw:74px; --ch:102px;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;background:radial-gradient(1100px 520px at 28% -8%,var(--bg-hi),transparent 70%),var(--bg)}
+button{font:inherit;color:inherit}
+.app{max-width:1200px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 0;display:flex;flex-direction:column;gap:12px}
+
+/* 顶栏 */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+.brand{display:flex;align-items:center;gap:10px}
+.seal{display:grid;place-items:center;width:42px;height:46px;background:var(--cinnabar);color:var(--bg);font-family:var(--f-brush);font-size:19px;line-height:1;border-radius:5px;writing-mode:vertical-rl;letter-spacing:-1px}
+.vol{font-family:var(--f-title);font-size:22px;color:var(--gold);letter-spacing:.1em}
+.when{display:flex;flex-direction:column;line-height:1.3}
+.when b{font-family:var(--f-title);font-size:18px;font-weight:400}
+.when small{color:var(--ink-3);font-size:12px;font-variant-numeric:tabular-nums}
+.me{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-left:auto}
+.realm{display:grid;grid-template-columns:auto 120px;column-gap:10px;align-items:center}
+.realm b{font-family:var(--f-title);font-weight:400;font-size:17px;color:var(--gold)}
+.realm .pb{height:6px;background:var(--raise);border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.realm .pb i{display:block;height:100%;background:linear-gradient(90deg,var(--gold-dim),var(--gold))}
+.realm small{grid-column:1 / -1;color:var(--ink-3);font-size:12px;font-variant-numeric:tabular-nums}
+.purse{display:flex;gap:12px;font-size:13px;color:var(--ink-2)}
+.purse b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.menu{display:flex;gap:6px;flex-wrap:wrap}
+.ghost{background:transparent;border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:13px;color:var(--ink-2);cursor:pointer}
+.ghost:hover{border-color:var(--gold-dim);color:var(--ink)}
+.goal{margin:0;font-size:14px;color:var(--ink);padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.goal b{font-family:var(--f-title);font-weight:400;color:var(--gold);margin-right:8px}
+
+/* 地图 */
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px;align-items:start}
+@media (max-width:900px){.board{grid-template-columns:minmax(0,1fr)}}
+.mapcol{display:flex;flex-direction:column;gap:8px;min-width:0}
+.map{position:relative;width:100%;max-width:520px;aspect-ratio:1;border:1px solid var(--line-2);border-radius:12px;overflow:hidden;background:var(--panel);margin-inline:auto}
+.grid9{position:absolute;inset:0;display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,1fr)}
+#mapBg{z-index:0}
+#field{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;mix-blend-mode:screen;filter:blur(7px);animation:breathe 7s ease-in-out infinite}
+#mapFg{z-index:2}
+@keyframes breathe{0%,100%{opacity:.8}50%{opacity:1}}
+.tb{box-shadow:inset -1px -1px 0 rgba(0,0,0,.2);transition:background-color .6s}
+.t-shan{background:var(--t-shan)}.t-lin{background:var(--t-lin)}.t-gu{background:var(--t-gu)}.t-shui{background:var(--t-shui)}.t-tan{background:var(--t-tan)}.t-ping{background:var(--t-ping)}.t-zong{background:var(--t-zong)}.t-tian{background:var(--t-tian)}
+.tf{position:relative;border:0;background:transparent;padding:0;cursor:pointer;display:grid;place-items:center;min-width:0}
+.tf:hover{background:rgba(255,255,255,.05)}
+.tf .tg{font-family:var(--f-brush);font-size:clamp(11px,2.4vw,15px);color:var(--ink-3);opacity:.5}
+.tf .tg.tian{color:var(--jade);opacity:.85}
+.tf .lg{font-family:var(--f-brush);font-size:clamp(20px,5vw,31px);color:var(--gold);line-height:1;text-shadow:0 0 10px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.9)}
+.tf .hm{position:absolute;top:2px;right:2px;font-size:10px;line-height:1;padding:2px 3px;border-radius:3px;background:var(--cinnabar);color:var(--bg);font-family:var(--f-title)}
+.tf .mk{position:absolute;bottom:2px;right:2px;display:flex;gap:1px}
+.tf .mk i{font-style:normal;font-family:var(--f-brush);font-size:10px;width:15px;height:15px;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:var(--bg)}
+.tf.dom::after{content:"";position:absolute;inset:1px;border:1px dotted rgba(255,255,255,.14);pointer-events:none}
+.tf.zr{box-shadow:inset 0 0 0 1px rgba(var(--gold-rgb),.38)}
+.tf.zhen::before{content:"";position:absolute;inset:9%;border:1px dashed var(--gold);border-radius:50%;animation:spin 18s linear infinite;opacity:.85}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tf.sel{box-shadow:inset 0 0 0 2px var(--gold)}
+.maptools{font-size:12px;color:var(--ink-3);width:100%;max-width:520px;margin:0 auto}
+
+/* 案台 */
+.desk{display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 14px 12px;min-width:0}
+.lochead{display:flex;gap:12px;align-items:center}
+.lgbig{width:52px;height:52px;flex:none;display:grid;place-items:center;font-family:var(--f-brush);font-size:34px;color:var(--gold);border:1px solid var(--gold-dim);border-radius:8px;background:var(--raise)}
+.lochead h2{margin:0;font-family:var(--f-title);font-weight:400;font-size:22px;line-height:1.2}
+.lochead h2 small{font-size:12px;color:var(--cinnabar);margin-left:8px;font-family:var(--f-body)}
+.meta{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12px;color:var(--ink-3);margin-top:3px}
+.meta b{color:var(--jade);font-weight:600}
+.desc{margin:10px 0 0;color:var(--ink-2);font-size:14px}
+.empty{color:var(--ink-3);font-size:13px;margin:8px 0 0}
+.act{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.act header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.act h3{margin:0;font-family:var(--f-title);font-weight:400;font-size:17px;color:var(--gold)}
+.chip{font-size:11px;color:var(--jade);border:1px solid var(--jade);border-radius:999px;padding:0 7px}
+.hint{margin:2px 0 8px;font-size:13px;color:var(--ink-3)}
+.slots{display:flex;flex-wrap:wrap;gap:8px}
+.slot{width:var(--cw);height:var(--ch);border:1.5px dashed var(--line-2);border-radius:9px;background:transparent;display:grid;place-items:center;cursor:pointer;padding:0;color:var(--ink-3);font-size:12px;line-height:1.35;text-align:center}
+.slot.opt{border-style:dotted}
+.slot.ok{border-color:var(--jade);background:rgba(var(--jade-rgb),.08);color:var(--jade)}
+.slot.hover{border-color:var(--gold);background:rgba(var(--gold-rgb),.1)}
+.slot.filled{border-style:solid;border-color:transparent}
+.slot small{font-size:10px;opacity:.8}
+.est{margin:8px 0 0;font-size:12.5px;color:var(--jade)}
+.est.warn{color:var(--cinnabar)}
+.step{display:inline-flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--ink-2);flex-wrap:wrap}
+.step button{width:28px;height:28px;border-radius:7px;border:1px solid var(--line-2);background:var(--raise);cursor:pointer;line-height:1}
+.step button:disabled{opacity:.35;cursor:not-allowed}
+.step b{min-width:1.4em;text-align:center;color:var(--ink);font-variant-numeric:tabular-nums}
+.recipes{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.rcp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:transparent;text-align:left;cursor:pointer;width:100%}
+.rcp b{font-family:var(--f-title);font-weight:400;font-size:15px;color:var(--ink)}
+.rcp small{grid-column:1 / -1;font-size:12px;color:var(--ink-3)}
+.rcp em{font-style:normal;font-size:12px;color:var(--jade)}
+.rcp em.lack{color:var(--ink-3)}
+.rcp.on{border-color:var(--gold);background:rgba(var(--gold-rgb),.06)}
+.rcp.on b{color:var(--gold)}
+.ph{margin:0 0 6px;font-family:var(--f-title);font-weight:400;font-size:15px;color:var(--ink-2)}
+.plist+.ph,.empty+.ph{margin-top:14px}
+.plist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.plist li{display:flex;align-items:center;gap:8px;font-size:13px;min-width:0}
+.plist li span{min-width:0;color:var(--ink-2)}
+.plist li.warn span{color:var(--cinnabar)}
+.pgo{flex:none;border:0;background:transparent;color:var(--gold);padding:0;cursor:pointer;font-size:13px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--gold-dim)}
+.px{margin-left:auto;flex:none;border:1px solid var(--line);background:transparent;border-radius:6px;width:24px;height:24px;line-height:1;cursor:pointer;color:var(--ink-3)}
+.decree{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-top:6px;font-size:13px}
+.decree b{font-family:var(--f-title);font-weight:400}
+.decree small{grid-column:1 / -1;color:var(--ink-3)}
+.decree.met{border-color:var(--jade)}
+.decree.met small{color:var(--jade)}
+
+/* 手牌 */
+.tray{position:sticky;bottom:0;z-index:15;background:var(--bg);border-top:1px solid var(--line);padding-top:8px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:end}
+.info{grid-column:1 / -1;font-size:12.5px;color:var(--ink-2);min-height:1.6em;line-height:1.55}
+.info b{color:var(--gold);font-family:var(--f-title);font-weight:400;font-size:14px;margin-right:6px}
+.info .use{color:var(--jade)}
+.hand{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 6px;min-width:0;scrollbar-width:thin}
+.endturn{width:80px;height:80px;border-radius:10px;border:0;background:var(--cinnabar);color:var(--bg);font-family:var(--f-brush);font-size:22px;line-height:1.1;cursor:pointer;box-shadow:0 4px 18px rgba(226,101,77,.25);margin-bottom:6px}
+.endturn:hover{filter:brightness(1.06)}
+.endturn:active{transform:translateY(1px)}
+.card{position:relative;flex:none;width:var(--cw);height:var(--ch);border-radius:9px;border:1px solid var(--line-2);background:linear-gradient(180deg,var(--raise),var(--panel));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:14px 3px 6px;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:transform .15s,box-shadow .15s,border-color .15s;color:var(--ink)}
+.card .tag{position:absolute;top:4px;left:4px;font-size:10px;line-height:1;padding:2px 3px;border-radius:3px;font-family:var(--f-title);color:var(--bg)}
+.k-p .tag{background:var(--cinnabar)}
+.k-herb .tag{background:var(--jade)}
+.k-pill .tag{background:var(--gold)}
+.k-mat .tag,.k-tool .tag,.k-brew .tag{background:var(--azure)}
+.card .cg{font-family:var(--f-brush);font-size:34px;line-height:1}
+.k-p .cg{color:var(--gold)}
+.card .cn{font-size:12px;line-height:1.2;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .cs{font-size:10px;color:var(--ink-3)}
+.card .cc{position:absolute;top:3px;right:5px;font-size:11px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.card .bz{position:absolute;bottom:0;left:0;right:0;font-size:10px;text-align:center;background:var(--line-2);color:var(--ink);border-radius:0 0 8px 8px;padding:1px 0;white-space:nowrap;overflow:hidden}
+.card.busy{opacity:.6}
+.card.none{opacity:.4}
+.card.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 6px 16px rgba(0,0,0,.45);transform:translateY(-4px)}
+.card.mini{width:100%;height:100%;cursor:pointer;padding-top:12px}
+.card.mini .cg{font-size:28px}
+.ghostcard{position:fixed;left:0;top:0;z-index:60;pointer-events:none;opacity:.92}
+body.dragging,body.dragging *{cursor:grabbing!important}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.tf:focus-visible{outline-offset:-2px}
+
+/* 弹窗 */
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--scrim);padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.sheet{width:min(600px,100%);max-height:100%;overflow:auto;background:var(--panel);border:1px solid var(--gold-dim);border-radius:14px;padding:22px 22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.sheet.wide{width:min(860px,100%)}
+.et{margin:0 0 10px;font-family:var(--f-brush);font-weight:400;font-size:32px;color:var(--gold);line-height:1.15;text-wrap:balance}
+.et.big{font-size:52px;text-align:center}
+.eb{font-size:16px;line-height:1.9}
+.eb p{margin:0 0 10px}
+.eb blockquote{margin:10px 0 12px;padding:10px 14px;border:1px solid var(--line-2);border-radius:8px;background:var(--raise);font-family:var(--f-brush);font-size:19px;line-height:1.7;color:var(--gold)}
+.eb ul{margin:0;padding-left:1.2em}
+.eb li{margin-bottom:6px}
+.eb b{color:var(--gold);font-weight:600}
+.sm{font-size:13px!important;color:var(--ink-2);line-height:1.7!important}
+.egg{color:var(--gold)!important}
+.demon{color:var(--cinnabar);font-family:var(--f-brush);font-size:20px;line-height:1.6}
+.demon.calm{color:var(--jade)}
+.demon.past{color:var(--azure)}
+.ln{margin:0 0 6px!important;font-size:14.5px;line-height:1.75!important}
+.ln b{margin-right:2px}
+.ln.dim{color:var(--ink-3)}
+.ln.bad{color:var(--cinnabar)}
+.ln.gold{color:var(--gold)}
+.eb h4{margin:14px 0 6px;font-family:var(--f-title);font-weight:400;color:var(--ink-2);font-size:14px}
+.inp{display:flex;align-items:center;gap:10px;margin:6px 0 4px;font-size:14px;color:var(--ink-2)}
+.inp input{flex:1;min-width:0;max-width:200px;background:var(--raise);border:1px solid var(--line-2);border-radius:8px;padding:6px 10px;color:var(--ink);font:inherit}
+.choices{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.choice{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;width:100%;background:var(--raise);border:1px solid var(--line-2);border-radius:10px;padding:10px 14px;cursor:pointer;font-size:15.5px}
+.choice:hover:not(:disabled){border-color:var(--gold)}
+.choice small{font-size:12px;color:var(--ink-3)}
+.choice:disabled{opacity:.45;cursor:not-allowed}
+.choice.go{align-items:center;background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.choice.danger{border-color:var(--cinnabar);color:var(--cinnabar)}
+.result{border:1px solid var(--line-2);border-radius:10px;padding:12px 14px;background:var(--raise);font-size:15.5px;line-height:1.85}
+.result p{margin:0 0 8px}
+.result blockquote{margin:8px 0 10px;padding:8px 12px;border:1px solid var(--line-2);border-radius:8px;font-family:var(--f-brush);font-size:18px;color:var(--gold)}
+.flash{margin-bottom:14px}
+.dice{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 10px}
+.d{font-style:normal;width:26px;height:26px;display:grid;place-items:center;border:1px solid var(--line-2);border-radius:6px;font-family:var(--f-title);font-size:14px;color:var(--ink-3);background:var(--panel)}
+.d.ok{border-color:var(--jade);color:var(--jade);box-shadow:0 0 10px rgba(var(--jade-rgb),.35)}
+.d.rolling{animation:shake .1s linear infinite}
+@keyframes shake{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+.dr{font-size:13px;color:var(--ink-2);margin-left:4px}
+.dr .ok{color:var(--jade)}
+.dr .no{color:var(--cinnabar)}
+
+/* 结局 */
+.reveal{position:relative;width:100%;max-width:540px;aspect-ratio:1;margin:0 auto 18px;border-radius:12px;overflow:hidden;border:1px solid var(--gold-dim);background:var(--panel)}
+.reveal canvas{width:100%;height:100%;display:block;transform-origin:50% 50%;animation:zoomout 3s cubic-bezier(.2,.7,.2,1) .4s both}
+@keyframes zoomout{from{transform:scale(3)}to{transform:scale(1)}}
+.verb{display:flex;gap:16px;align-items:center;margin:14px 0;padding:12px 16px;border:1px solid var(--gold-dim);border-radius:10px;background:var(--raise)}
+.verb .vg{font-family:var(--f-brush);font-size:58px;color:var(--gold);line-height:1}
+.verb p{margin:2px 0;font-size:14px}
+.sum{display:grid;gap:18px;margin-top:18px}
+.sum h3{margin:0 0 8px;font-family:var(--f-title);font-weight:400;color:var(--gold);font-size:17px}
+.sum p{margin:0 0 6px}
+.karma,.eggs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.karma li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:2px 8px;font-size:14px;align-items:baseline}
+.karma .kw{font-variant-numeric:tabular-nums;color:var(--ink-3);text-align:right}
+.karma .good .kw{color:var(--jade)}
+.karma .bad .kw{color:var(--cinnabar)}
+.karma small{grid-column:2;color:var(--ink-3);font-size:12px}
+.eggs li{display:flex;flex-direction:column;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+.eggs b{font-family:var(--f-title);font-weight:400;color:var(--gold)}
+.eggs span{color:var(--ink-2);font-size:13px}
+.eggs .locked b{color:var(--ink-3)}
+@media (min-width:760px){.sum{grid-template-columns:1fr 1fr}.sum>div:first-child{grid-column:1 / -1}}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom,0px));z-index:70;background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:13.5px;max-width:calc(100% - 32px);box-shadow:0 8px 24px rgba(0,0,0,.45)}
+
+@media (max-width:600px){
+  :root{--cw:62px;--ch:88px}
+  .card .cg{font-size:28px}
+  .me{margin-left:0;width:100%;justify-content:space-between}
+  .endturn{width:66px;height:66px;font-size:19px}
+  .sheet{padding:18px 16px 14px}
+  .et{font-size:28px}
+  .eb{font-size:15.5px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><span class="seal" aria-hidden="true">造化</span><span class="vol">草庐卷</span></div>
+    <div class="when" id="when"></div>
+    <div class="me" id="me"></div>
+    <nav class="menu" aria-label="菜单">
+      <button type="button" class="ghost" id="btnHelp">玩法</button>
+      <button type="button" class="ghost" id="btnKarma">因果簿</button>
+      <button type="button" class="ghost" id="btnEggs">彩蛋</button>
+      <button type="button" class="ghost" id="btnRestart">重开</button>
+    </nav>
+  </header>
+  <p class="goal" id="goal"></p>
+  <main class="board">
+    <section class="mapcol" aria-label="地图">
+      <div class="map">
+        <div class="grid9" id="mapBg" aria-hidden="true"></div>
+        <canvas id="field" aria-hidden="true"></canvas>
+        <div class="grid9" id="mapFg"></div>
+      </div>
+      <p class="maptools">青光是灵气，越亮越浓。金字是你知道的地方。</p>
+    </section>
+    <section class="desk">
+      <div class="panel" id="loc"></div>
+      <div class="panel" id="plans"></div>
+    </section>
+  </main>
+  <section class="tray" aria-label="手牌">
+    <div class="info" id="info"></div>
+    <div class="hand" id="hand"></div>
+    <button type="button" class="endturn" id="btnEnd">结束<br>本季</button>
+  </section>
+</div>
+<div class="modal" id="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="et"></div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+// ================= 逻辑层：不碰 DOM，Node 里也能跑 =================
+const G = (() => {
+  'use strict';
+  const VER = 3;
+  const W = 9, H = 9, SUB = 6, MAX_SEASON = 24, DOMAIN = 3, MAX_PILLS = 3;
+  const need = L => 15 + 5 * (L - 1);
+  let XW_MAX = 0; for (let L = 1; L <= 9; L++) XW_MAX += need(L);
+  const MAP = ['山山山林宗林山山山', '山林林林外林林山山', '山林熊林林山林谷山', '山林林林山山谷药山', '水林庐林林山山谷山',
+    '潭水平平林林林林山', '水水平平坊平平林林', '水平平平平平村平平', '平平平平平平平平平'];
+  const BASE = { 熊: '林', 药: '谷', 庐: '林', 坊: '平', 村: '平', 外: '林' };
+  // c 导通，d 每小步漏回地脉，w 势（越小越能存住灵气）
+  const TER = {
+    山: { name: '山', c: .25, d: .004, w: 1.5, note: '山脊上存不住灵气，也挡着灵气过去' },
+    林: { name: '林', c: .55, d: .008, w: 1.0, note: '林子能存住一点灵气' },
+    谷: { name: '谷', c: .5, d: .003, w: .45, note: '三面是山，灵气进来就不太出去' },
+    水: { name: '水', c: .8, d: .010, w: .9, note: '灵气顺着水走得快' },
+    潭: { name: '潭', c: .5, d: .003, w: .6, note: '深潭能蓄住灵气' },
+    平: { name: '平地', c: .7, d: .040, w: 1.2, note: '平地上风一吹，灵气就散了' },
+    宗: { name: '灵峰', c: .6, d: .004, w: .8, note: '整片山最粗的一条灵脉从这里出来' },
+    田: { name: '灵田', c: .55, d: .008, w: 1.0, note: '灵气越足，草长得越多' },
+  };
+  // 宗门越吸越狠（老祖闭关的事），外门弟子分外门那一格的灵气，每年冬天散功一次
+  const PAR = { k: .16, srcZong: .0045, srcXiong: .0020, srcTan: .0015, sectEat: .05, sectRamp: .25, sectRet: .015,
+    bearEat: .05, bearRet: .03, outerEat: .03, outerRet: .03, harvest: 60, pull: .06, dorm: .3 };
+  const id = (x, y) => y * W + x;
+  const dist = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]);
+  const INIT_TER = [];
+  for (let i = 0; i < W * H; i++) { const ch = MAP[Math.floor(i / W)][i % W]; INIT_TER.push(BASE[ch] || ch); }
+  const ZONG = id(4, 0), WAI = id(4, 1), XIONG = id(2, 2), TAN = id(0, 5), YAO = id(7, 3);
+
+  const LOCS = [
+    { id: 'zong', x: 4, y: 0, name: '云栖宗', glyph: '宗', acts: ['chazhang', 'gaofa', 'zhaoqian', 'qujiasha'],
+      desc: '内门、丹房、执事堂都在这儿。护山大阵压在整片山最粗的一条灵脉上。山门外头是散功台。' },
+    { id: 'wai', x: 4, y: 1, name: '外门', glyph: '外', acts: ['zayi', 'tongmen'],
+      desc: '外门弟子的大通铺，二十几个人挤一间。周执事在这儿派杂活。' },
+    { id: 'xiong', x: 2, y: 2, name: '黑风洞', glyph: '洞', seen: 'seenBear', acts: ['baixiong', 'caiyao_x', 'toucai'],
+      desc: '山腰一个石洞，底下有条细灵脉，住着一头吃素的黑熊。' },
+    { id: 'yao', x: 7, y: 3, name: '灵药谷', glyph: '药', acts: ['caiyao'],
+      desc: '三面环山的谷地，外门弟子都来这儿采药。灵气进来就不太出去。' },
+    { id: 'lu', x: 2, y: 4, name: '草庐', glyph: '庐', acts: ['zulu'],
+      desc: '山脚一间空草庐，原先住的人下山了。押金二十块灵石。', desc2: '你的草庐。门轴坏了，推的时候得先往上抬一下。', desc3: '你住过的草庐。' },
+    { id: 'tan', x: 0, y: 5, name: '寒潭', glyph: '潭', seen: 'seenTan', acts: ['tansuo'],
+      desc: '西边一口深潭，水黑得看不见底，一年到头不结冰。', desc2: '潭面浮着一层青光，站在边上都能觉出灵气往身上扑。' },
+    { id: 'fang', x: 4, y: 6, name: '坊市', glyph: '坊', acts: ['ganji', 'baisun', 'dating'],
+      desc: '山脚的集市，修士和凡人混着做买卖。角上有个卖凡药的老头，街口有家当铺。' },
+    { id: 'cun', x: 6, y: 7, name: '凡人村', glyph: '村', seen: 'seenCun', acts: ['tanfang'],
+      desc: '山脚的小村子，灵气薄得几乎没有，凡人照样过日子。' },
+  ];
+  const TERRA = ['leishi', 'zhongshu', 'yinshui', 'kaitian'];
+
+  const ITEMS = {
+    ningcao: { name: '凝露草', glyph: '露', kind: 'herb', sell: 2, buy: 3, desc: '最常见的灵草。宗门令要它，聚气丹、筑基丹也要它。' },
+    qinghao: { name: '青蒿', glyph: '蒿', kind: 'herb', sell: 1, desc: '田埂边的野草，夏秋两季长。泡退疟汤用。' },
+    zizhi: { name: '紫芝', glyph: '芝', kind: 'herb', sell: 15, desc: '长在灵脉边上的紫灵芝，一年才出一朵。筑基丹的主药。' },
+    yusui: { name: '寒潭玉髓', glyph: '髓', kind: 'mat', desc: '寒潭底凝了几百年的玉髓，攥在手里冰凉。筑基丹要用。' },
+    leiji: { name: '雷击木', glyph: '雷', kind: 'mat', desc: '被雷劈开的老树芯，黑里透着一点红。筑基丹要用。' },
+    juqidan: { name: '聚气丹', glyph: '丹', kind: 'pill', sell: 8, buy: 12, desc: '修炼时吃，一季最多吃三颗。' },
+    zhujidan: { name: '筑基丹', glyph: '基', kind: 'pill', desc: '冲击筑基用的。' },
+    zhenpan: { name: '阵盘', glyph: '阵', kind: 'tool', buy: 15, desc: '布聚灵阵用的旧铜盘。' },
+    tuinue: { name: '退疟汤', glyph: '汤', kind: 'brew', desc: '青蒿泡出来的汤，很苦。' },
+  };
+  const PEOPLE = {
+    you: { name: '你', glyph: '吾', stats: { 悟: 3, 体: 2, 魅: 2, 隐: 1, 心: 2 }, desc: '云栖宗外门弟子，下品灵根。' },
+    shen: { name: '沈青禾', glyph: '禾', stats: { 悟: 3, 体: 1, 魅: 2, 隐: 1, 心: 2 }, desc: '睡你左边铺的师姐，比你早一年进门，第五年冬天到期。' },
+    cat: { name: '大橘', glyph: '橘', stats: { 悟: 0, 体: 1, 魅: 2, 隐: 4, 心: 1 }, desc: '一只胖橘猫，像是一直在等你。隐匿高，探路、摸东西都在行。' },
+    banxia: { name: '许半夏', glyph: '夏', stats: { 悟: 4, 体: 1, 魅: 2, 隐: 2, 心: 3 }, desc: '阿蒲的姐姐，郎中的女儿。凡人，没有灵根，会老。认药熬药是一把好手，冬天回村。' },
+    bear: { name: '熊罴', glyph: '熊', stats: { 悟: 1, 体: 5, 魅: 1, 隐: 0, 心: 3 }, desc: '黑风洞的黑熊，吃素。力气大，垒石、引水、下潭都在行，不进山门。' },
+  };
+
+  const YOU = { t: 'p', only: 'you', label: '你' };
+  const ANY = { t: 'p', label: '派谁去' };
+  const SECT = { t: 'p', forbid: ['bear', 'banxia'], label: '派谁去' };
+  const ACTS = {
+    xiulian: { name: '修炼', order: 90, pills: true, hint: '坐下来吸纳灵气，化成修为。', slots: [YOU] },
+    biguan: { name: '闭关一年', order: 91, pills: true, when: S => !S.dorm, hint: '一口气修四季，每季能多吸一些。这一年外面出了事，你都管不了。', slots: [YOU] },
+    tupo: { name: '冲击筑基', order: 99, when: S => S.xw >= XW_MAX && S.realm !== '筑基', hint: '吃下筑基丹，过心魔这一关。', slots: [YOU, { t: 'i', ids: ['zhujidan'], label: '筑基丹' }] },
+    liandan: { name: '炼丹', order: 70, brew: true, when: S => !S.dorm && Object.keys(S.recipes).length > 0, hint: '选一张丹方，放个丹师进去。',
+      slots: [{ t: 'p', only: ['you', 'banxia'], label: '丹师' }, { t: 'p', only: ['you', 'banxia'], opt: true, label: '帮手' }] },
+    buzhen: { name: '布聚灵阵', order: 80, when: S => !S.form && !S.dorm, hint: '阵布好以后，周围两格的灵气都往这儿流，邻居那边会变少。阵要灵力催，凡人布不了。',
+      slots: [{ t: 'p', forbid: ['banxia'], label: '布阵的' }, { t: 'i', ids: ['zhenpan'], label: '阵盘' }] },
+    leishi: { name: '垒石', order: 60, terra: '山', from: ['平', '林', '水', '田'], dice: ['体'], need: 2, hint: '垒一道石梁，挡住风，也挡住灵气往外跑。要力气。', slots: [ANY] },
+    zhongshu: { name: '种树', order: 60, terra: '林', from: ['平', '田'], hint: '平地种成林子，灵气就不那么容易散。', slots: [ANY] },
+    yinshui: { name: '引水', order: 60, terra: '水', from: ['平', '林', '田'], dice: ['体'], need: 2, hint: '挖一条水渠，灵气顺着水走得快。要力气。', slots: [ANY] },
+    kaitian: { name: '开灵田', order: 60, terra: '田', from: ['平', '林'], cost: { ningcao: 2 }, hint: '撒两株凝露草当种子，以后每季按这一格的灵气自己长草。别开在阵的范围里，会被阵吸干。', slots: [ANY] },
+    qianju: { name: '在这里结庐', order: 85, hint: '把洞府搬到这一格，阵盘跟着搬。', slots: [YOU] },
+    zulu: { name: '租下草庐', order: 85, fee: 20, when: S => !!S.dorm, hint: '交二十块灵石押金给周执事，草庐就归你住。', slots: [YOU] },
+    zayi: { name: '做杂役', order: 40, hint: '在外门干一季杂活，挣六块灵石。', slots: [SECT] },
+    tongmen: { name: '找沈青禾说话', order: 30, when: S => S.shen.state === 'waiting', hint: '睡你左边铺的师姐。', slots: [YOU] },
+    chazhang: { name: '查丹房的账', order: 35, when: S => (S.f.caseClue || 0) >= 2 && !S.f.caseFound, hint: '摸进丹房，翻翻这几年的出丹账。',
+      slots: [SECT, { ...SECT, opt: true, label: '望风' }] },
+    gaofa: { name: '去执法堂告', order: 36, when: S => S.f.caseFound && !S.f.caseExposed && !S.f.caseBuried, hint: '拿着账本上的事去执法堂。', slots: [YOU] },
+    zhaoqian: { name: '找钱管事', order: 37, when: S => S.f.caseFound && !S.f.caseExposed && S.f.bribeYear !== yearOf(S.season), hint: '执事堂的钱管事，他知道你看过账本。', slots: [YOU] },
+    qujiasha: { name: '去要袈裟', order: 38, when: S => S.f.jiashaQuest === 2, hint: '袈裟在冯少的小院里。', slots: [{ t: 'p', forbid: ['bear', 'banxia'], label: '谁去' }] },
+    baixiong: { name: '拜访', order: 30, when: S => !S.f.bearAlly && !S.f.bearHostile, hint: '去看看洞里那头熊。带点东西好说话。',
+      slots: [YOU, { t: 'i', kinds: ['herb'], opt: true, label: '礼物' }] },
+    caiyao_x: { name: '采紫芝', order: 10, when: S => !!S.f.bearAlly, hint: '熊罴说过，紫芝熟了可以来采，一年长一朵。', slots: [ANY] },
+    toucai: { name: '偷采紫芝', order: 10, when: S => !S.f.bearAlly, hint: '趁洞主打盹，摸到后山去。', slots: [{ t: 'p', forbid: ['bear'], label: '派谁去' }] },
+    caiyao: { name: '采药', order: 10, hint: '采凝露草。夏秋两季谷口还有青蒿。', slots: [ANY, { ...ANY, opt: true, label: '帮手' }] },
+    tansuo: { name: '探索寒潭', order: 20, when: S => !S.f.tanOpen, hint: '潜到潭底看看。水冷得刺骨。', slots: [ANY, { ...ANY, opt: true, label: '帮手' }] },
+    ganji: { name: '赶集', order: 50, hint: '卖草药，买东西。', slots: [{ t: 'p', label: '谁去' }] },
+    baisun: { name: '拜访孙老', order: 30, hint: '坊市角上卖凡药的老头。', slots: [{ t: 'p', only: ['you', 'banxia'], label: '谁去' }] },
+    dating: { name: '打听袈裟', order: 31, when: S => S.f.jiashaQuest === 1, hint: '当铺、旧货摊多，问问有没有人见过一件旧袈裟。', slots: [{ t: 'p', label: '谁去' }] },
+    tanfang: { name: '探访', order: 30, hint: '去村里走走。要送汤药，就放进汤药格。', slots: [YOU, { t: 'i', ids: ['tuinue'], opt: true, label: '汤药' }] },
+  };
+
+  const RECIPES = {
+    tuinue: { name: '退疟汤', need: { qinghao: 1 }, max: 2, per: 2, note: '青蒿一把，冷水泡一季，不能见火。一份出两碗。' },
+    juqidan: { name: '聚气丹', need: { ningcao: 2 }, max: 3, per: 1, note: '凝露草两株，武火。一份出一颗。' },
+    zhujidan: { name: '筑基丹', need: { zizhi: 1, yusui: 1, ningcao: 1, leiji: 1 }, max: 1, per: 1, check: 3, maker: 'you', note: '紫芝、寒潭玉髓、凝露草、雷击木各一，文火。要灵火，得你自己掌炉。成不成要掷骰。' },
+  };
+
+  const DECREES = [
+    { id: 'd1', at: 1, due: 4, title: '外门令·一', text: '交凝露草三株', items: { ningcao: 3 }, reward: 10 },
+    { id: 'd2', at: 5, due: 8, title: '外门令·二', text: '修到练气三层', layer: 3, reward: 15 },
+    { id: 'd3', at: 9, due: 12, title: '外门令·三', text: '交凝露草五株', items: { ningcao: 5 }, reward: 15 },
+    { id: 'd4', at: 13, due: 16, title: '外门令·四', text: '修到练气六层', layer: 6, reward: 20 },
+    { id: 'd5', at: 17, due: 20, title: '外门令·五', text: '交聚气丹两颗', items: { juqidan: 2 }, reward: 20 },
+  ];
+  const DEC = Object.fromEntries(DECREES.map(d => [d.id, d]));
+
+  const EGGS = {
+    sun: { name: '孙老', text: '"人命至重，有贵千金"出自孙思邈《备急千金要方》的序，书名就是从这句来的。' },
+    zhichuan: { name: '稚川子', text: '葛洪字稚川，东晋道士，也是医药学家，写过《抱朴子》和《肘后备急方》。' },
+    qinghao: { name: '青蒿要冷水泡', text: '《肘后备急方》："青蒿一握，以水二升渍，绞取汁，尽服之。"一千六百多年后，屠呦呦从这句话里看出提取时不能高温，改用低温提取，得到了青蒿素，2015 年获得诺贝尔生理学或医学奖。' },
+    xiong: { name: '熊罴', text: '《西游记》第十七回"孙行者大闹黑风山，观世音收伏熊罴怪"。偷袈裟的黑熊精，住的就是黑风山黑风洞。' },
+    jiasha: { name: '袈裟', text: '《西游记》里是黑熊精偷了唐僧的锦斓袈裟。这一回，轮到黑熊的袈裟被人偷了。' },
+    dajv: { name: '大橘为重', text: '网络梗。橘猫大多很胖，"大局为重"就成了"大橘为重"。' },
+    baoguo: { name: '包过班', text: '"元婴速成，七七四十九天，包过。"修仙界也有知识付费。' },
+  };
+
+  const HOWTO = '<ul>' +
+    '<li>点地图上的金字地点，右边会列出那里能做的事。</li>' +
+    '<li>点一张手牌，再点格子，就是派人去做事。派出去的牌，在手牌里再点一下就叫回来。一个人一季只做一件事。</li>' +
+    '<li>安排好了，按右下角「结束本季」。</li>' +
+    '<li>地图上的青光是灵气，越亮越浓。它会流动，也会被人吸走。</li></ul>';
+  const TIP = '<p class="sm">派人做事：点手牌，再点地点里的格子。派出去的牌再点一下就叫回来。安排好了按右下角「结束本季」。</p>';
+
+  let rng = Math.random;
+  function check(n, need) {
+    n = Math.max(0, n | 0); const rolls = [];
+    for (let i = 0; i < n; i++) rolls.push(1 + Math.floor(rng() * 6));
+    const hits = rolls.filter(v => v >= 4).length;
+    return { rolls, need, hits, ok: hits >= need };
+  }
+
+  // ---------- 小工具 ----------
+  const CN = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+  const QS = ['春', '夏', '秋', '冬'];
+  const yearOf = s => Math.ceil(s / 4);
+  const qOf = s => (s - 1) % 4;
+  const seasonName = s => `第${CN[yearOf(s)] || yearOf(s)}年·${QS[qOf(s)]}`;
+  const ageOf = s => 16 + Math.floor((s - 1) / 4);
+  const fmt = v => String(Math.round(v));
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const P = (...xs) => xs.filter(Boolean).map(x => `<p>${x}</p>`).join('');
+  const Q = x => `<blockquote>${x}</blockquote>`;
+  const small = x => `<p class="sm">${x}</p>`;
+  const pick = (arr, s) => arr[s % arr.length];
+  function layerOf(xw) { let L = 1, t = xw; while (L < 9 && t >= need(L)) { t -= need(L); L++; } return { L, prog: Math.min(t, need(L)), cap: need(L) }; }
+  function realmName(S) { if (S.realm === '筑基') return '筑基初期'; return S.xw >= XW_MAX ? '练气圆满' : `练气${CN[layerOf(S.xw).L]}层`; }
+  const pname = (S, pid) => pid === 'cat' ? S.names.cat : PEOPLE[pid].name;
+  const iname = iid => ITEMS[iid].name;
+  const has = (S, iid, n = 1) => (S.inv[iid] || 0) >= n;
+  const hasCat = S => S.team.includes('cat');
+  const catN = S => esc(S.names.cat);
+  const isWinter = S => qOf(S.season) === 3;
+  function surface(S) { let s = 0; for (const v of S.q) s += v; return s; }
+  const held = S => S.sect + S.bear + S.outer + S.xw + S.zc;
+  const total = S => S.R + surface(S) + held(S);
+  function give(S, iid, n = 1) { S.inv[iid] = (S.inv[iid] || 0) + n; }
+  function take(S, iid, n = 1) { S.inv[iid] = (S.inv[iid] || 0) - n; if (S.inv[iid] <= 0) delete S.inv[iid]; }
+  function addKarma(S, text, w, demon) { if (S.karma.some(k => k.text === text)) return; S.karma.push({ s: Math.min(S.season, MAX_SEASON), text, w, demon: demon || '' }); }
+  function eggNote(S, k) { if (S.eggs.includes(k)) return ''; S.eggs.push(k); return `<p class="sm egg">彩蛋「${EGGS[k].name}」收进图鉴了。</p>`; }
+  function hurtXw(S, n) { const lose = Math.min(S.xw, n); S.xw -= lose; S.q[id(S.home[0], S.home[1])] += lose; return Math.round(lose); }
+  const clue = S => { S.f.caseClue = (S.f.caseClue || 0) + 1; };
+  function qiWord(q) { return q < 12 ? '很稀' : q < 30 ? '稀' : q < 65 ? '尚可' : q < 130 ? '浓' : '很浓'; }
+  function dirName(S, x, y) {
+    const dx = x - S.home[0], dy = y - S.home[1];
+    const d = (dx > 0 ? '东' : dx < 0 ? '西' : '') + (dy < 0 ? '北' : dy > 0 ? '南' : '');
+    const n = Math.abs(dx) + Math.abs(dy);
+    return `住处${d}边${n === 1 ? '' : (CN[n] || n) + '格外'}`;
+  }
+  function diceHTML(r, pass) {
+    if (!r) return '';
+    if (!r.rolls.length) return `<div class="dice"><span class="dr">没有骰子可掷${pass ? `，要 ${r.need} 成，<b class="no">没成</b>` : ''}</span></div>`;
+    const ds = r.rolls.map(v => `<i class="d${v >= 4 ? ' ok' : ''}">${v}</i>`).join('');
+    return `<div class="dice">${ds}<span class="dr">${pass ? `要 ${r.need} 成，掷出 ${r.hits} 成，${r.ok ? '<b class="ok">成了</b>' : '<b class="no">没成</b>'}` : `${r.hits} 成`}</span></div>`;
+  }
+
+  // ---------- 灵气模拟 ----------
+  function simSub(S) {
+    const T = S.ter.map(t => TER[t]);
+    const src = (i, rate) => { const a = S.R * rate; S.R -= a; S.q[i] += a; };
+    src(ZONG, PAR.srcZong); src(XIONG, PAR.srcXiong); if (S.f.tanOpen) src(TAN, PAR.srcTan);
+    const dq = new Array(W * H).fill(0);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = id(x, y);
+      if (x + 1 < W) { const n = i + 1; const f = PAR.k * Math.min(T[i].c, T[n].c) * (S.q[i] * T[i].w - S.q[n] * T[n].w); dq[i] -= f; dq[n] += f; }
+      if (y + 1 < H) { const n = i + W; const f = PAR.k * Math.min(T[i].c, T[n].c) * (S.q[i] * T[i].w - S.q[n] * T[n].w); dq[i] -= f; dq[n] += f; }
+    }
+    if (S.form) {
+      const fi = id(S.form[0], S.form[1]); const pull = S.shared ? PAR.pull / 2 : PAR.pull;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const d = Math.abs(x - S.form[0]) + Math.abs(y - S.form[1]); const i = id(x, y);
+        if (d < 1 || d > 2 || (S.shared && i === XIONG)) continue;
+        const a = S.q[i] * pull; dq[i] -= a; dq[fi] += a;
+      }
+    }
+    for (let i = 0; i < W * H; i++) S.q[i] += dq[i];
+    for (let i = 0; i < W * H; i++) { const a = S.q[i] * T[i].d; S.q[i] -= a; S.R += a; }
+    const eat = PAR.sectEat * (1 + PAR.sectRamp * (yearOf(S.season) - 1));
+    let e = S.q[ZONG] * eat; S.q[ZONG] -= e; S.sect += e;
+    e = S.q[XIONG] * PAR.bearEat; S.q[XIONG] -= e; S.bear += e;
+    e = S.q[WAI] * PAR.outerEat; S.q[WAI] -= e; S.outer += e;
+  }
+  function simSeason(S) {
+    for (let k = 0; k < SUB; k++) simSub(S);
+    let r = S.sect * PAR.sectRet; S.sect -= r; S.q[ZONG] += r;
+    r = S.bear * PAR.bearRet; S.bear -= r; S.q[XIONG] += r;
+    r = S.outer * PAR.outerRet; S.outer -= r; S.q[WAI] += r;
+  }
+  // 一季能吸多少：效率看悟性和丹药，上限看境界。住大通铺只分得到一小份。
+  const effOf = (S, pills) => .20 + .03 * S.ppl.you.悟 + .15 * pills;
+  const capOf = (S, pills, retreat) => 20 + 5 * layerOf(S.xw).L + 10 * pills + (retreat ? 10 : 0);
+  function absorbAmount(S, pills, retreat) {
+    const q = S.q[id(S.home[0], S.home[1])] * (S.dorm ? PAR.dorm : 1);
+    return Math.max(0, Math.min(q * effOf(S, pills), capOf(S, pills, retreat), XW_MAX - S.xw));
+  }
+  function absorb(S, pills, retreat) { const a = absorbAmount(S, pills, retreat); S.q[id(S.home[0], S.home[1])] -= a; S.xw += a; return a; }
+  const fieldYield = q => q >= 60 ? 3 : q >= 35 ? 2 : q >= 15 ? 1 : 0;
+
+  // ---------- 开局 ----------
+  function newState() {
+    const S = {
+      v: VER, season: 1, realm: '练气', home: [4, 1], dorm: 1, form: null, shared: 0, ter: INIT_TER.slice(),
+      R: 9000, q: new Array(W * H).fill(0), sect: 0, bear: 0, outer: 0, zc: 300, xw: 0,
+      stones: 8, pills: 0, inv: {}, team: ['you'], ppl: { you: { ...PEOPLE.you.stats } }, names: { cat: '大橘' },
+      f: {}, recipes: {}, karma: [], eggs: [], decrees: [], plans: {}, brew: {}, queue: ['intro'],
+      apu: { state: 'sick', due: 13, known: 0 }, shen: { state: 'waiting', giftAt: 0 },
+      bearMood: 0, zizhi: 1, bearLow: 0, valleyLow: 0, catSoak: 0, bearBase: 0, valleyBase: 0, waiBase: 0, sunTrust: 0, tupoFails: 0,
+      T0: 0, retreatNote: 0, ended: null, endAt: 0,
+    };
+    for (let i = 0; i < 50; i++) simSeason(S);
+    S.bearBase = S.q[XIONG]; S.valleyBase = S.q[YAO]; S.waiBase = S.q[WAI]; S.T0 = total(S);
+    activateDecrees(S, null);
+    return S;
+  }
+  function activateDecrees(S, lines) {
+    for (const d of DECREES) if (d.at === S.season && !S.decrees.some(x => x.id === d.id)) {
+      S.decrees.push({ id: d.id, st: 'on' });
+      if (lines) lines.push(`<p class="ln gold">宗门下了令：${d.title}，${d.text}，${seasonName(d.due)}之前。够了季末自动交，赏 ${d.reward} 块灵石。</p>`);
+    }
+  }
+
+  // ---------- 安排 ----------
+  const pkey = (act, x, y) => `${act}@${x},${y}`;
+  function parseKey(k) { const [act, xy] = k.split('@'); const [x, y] = xy.split(',').map(Number); return { act, x, y }; }
+  const rawLocAt = (x, y) => LOCS.find(L => L.x === x && L.y === y) || null;
+  function locAt(S, x, y) { const L = rawLocAt(x, y); return L && (!L.seen || S.f[L.seen]) ? L : null; }
+  const isHome = (S, x, y) => S.home[0] === x && S.home[1] === y;
+  function canSettle(S, x, y) {
+    if (S.dorm || !S.form || isHome(S, x, y)) return false;
+    const L = rawLocAt(x, y);
+    if (L && !(L.id === 'lu' || (L.id === 'tan' && S.f.tanOpen))) return false;
+    if (dist([4, 0], [x, y]) <= 2) return false;
+    if (!L && S.ter[id(x, y)] === '水') return false;
+    return true;
+  }
+  function actsAt(S, x, y) {
+    const out = []; const L = locAt(S, x, y);
+    if (isHome(S, x, y)) out.push(...(S.dorm ? ['xiulian'] : ['tupo', 'xiulian', 'biguan', 'liandan', 'buzhen']));
+    if (L) for (const a of L.acts) if (!out.includes(a)) out.push(a);
+    if (!isHome(S, x, y) && !rawLocAt(x, y) && S.form && !S.dorm && dist(S.home, [x, y]) <= DOMAIN)
+      for (const a of TERRA) if (ACTS[a].from.includes(S.ter[id(x, y)])) out.push(a);
+    if (canSettle(S, x, y)) out.push('qianju');
+    return out.filter(a => !ACTS[a].when || ACTS[a].when(S));
+  }
+  const inDomain = (S, x, y) => !!S.form && !S.dorm && dist(S.home, [x, y]) <= DOMAIN;
+  function planNeed(S, k, p) {
+    const A = ACTS[p.act];
+    if (A.cost) return A.cost;
+    if (A.brew) { const b = S.brew[k]; if (!b) return {}; const R = RECIPES[b.r]; const o = {}; for (const i in R.need) o[i] = R.need[i] * b.n; return o; }
+    return {};
+  }
+  function youCultivate(S) { const at = personIn(S, 'you'); return !!at && ACTS[S.plans[at.k].act].pills === true; }
+  function reserved(S, iid, opts = {}) {
+    let n = 0;
+    for (const k in S.plans) {
+      if (k === opts.except) continue;
+      const p = S.plans[k];
+      for (const r of p.cards) if (r === 'i:' + iid) n++;
+      n += planNeed(S, k, p)[iid] || 0;
+    }
+    if (iid === 'juqidan' && !opts.noPills && youCultivate(S)) n += S.pills;
+    return n;
+  }
+  function avail(S, iid, opts) { return (S.inv[iid] || 0) - reserved(S, iid, opts); }
+  function personIn(S, pid) { for (const k in S.plans) { const i = S.plans[k].cards.indexOf('p:' + pid); if (i >= 0) return { k, i }; } return null; }
+  function slotReason(S, k, idx, ref) {
+    const { act } = parseKey(k); const A = ACTS[act]; if (!A) return '没有这件事';
+    const sd = A.slots[idx]; if (!sd) return '没有这个格子';
+    const [kind, rid] = ref.split(':');
+    if (sd.t === 'p') {
+      if (kind !== 'p') return '这里要放人';
+      if (!S.team.includes(rid)) return '这个人不在你身边';
+      if (rid === 'banxia' && isWinter(S)) return '冬天半夏回村陪阿蒲过年了';
+      if (sd.only) { const list = [].concat(sd.only); if (!list.includes(rid)) return `这件事只能${list.map(p => pname(S, p)).join('或')}去`; }
+      if (sd.forbid && sd.forbid.includes(rid)) return rid === 'bear' ? '熊罴不进山门' : rid === 'banxia' ? '半夏是凡人，这件事她做不了' : '这个人去不了';
+      return '';
+    }
+    if (kind !== 'i') return '这里要放东西';
+    const it = ITEMS[rid]; if (!it) return '没有这件东西';
+    if (sd.ids && !sd.ids.includes(rid)) return `这里要放${sd.ids.map(iname).join('或')}`;
+    if (sd.kinds && !sd.kinds.includes(it.kind)) return `${it.name}放不进这里`;
+    const p = S.plans[k]; const mine = p && p.cards[idx] === ref ? 1 : 0;
+    if (avail(S, rid) + mine < 1) return `${it.name}都已经派上用场了`;
+    return '';
+  }
+  function cleanup(S, k) { const p = S.plans[k]; if (p && p.cards.every(c => !c)) { delete S.plans[k]; delete S.brew[k]; } }
+  function place(S, k, idx, ref) {
+    const why = slotReason(S, k, idx, ref); if (why) return why;
+    if (ref.startsWith('p:')) { const at = personIn(S, ref.slice(2)); if (at) { S.plans[at.k].cards[at.i] = null; cleanup(S, at.k); } }
+    let p = S.plans[k];
+    if (!p) { const { act, x, y } = parseKey(k); p = S.plans[k] = { act, x, y, cards: ACTS[act].slots.map(() => null) }; }
+    p.cards[idx] = ref; clampPills(S);
+    return '';
+  }
+  function unplace(S, k, idx) { const p = S.plans[k]; if (!p) return; p.cards[idx] = null; cleanup(S, k); }
+  function unassign(S, pid) { const at = personIn(S, pid); if (!at) return false; unplace(S, at.k, at.i); return true; }
+  function clearPlan(S, k) { delete S.plans[k]; delete S.brew[k]; }
+  function canBrew(S, k, r) { if (!S.recipes[r]) return 0; const R = RECIPES[r]; let n = R.max; for (const i in R.need) n = Math.min(n, Math.floor(avail(S, i, { except: k }) / R.need[i])); return Math.max(0, n); }
+  function setBrew(S, k, r, n) { if (!S.recipes[r]) return; const max = canBrew(S, k, r); S.brew[k] = { r, n: Math.max(1, Math.min(n || 1, Math.max(1, max))) }; }
+  function setPills(S, n) { S.pills = Math.max(0, Math.min(MAX_PILLS, n)); clampPills(S); }
+  function clampPills(S) { const have = (S.inv.juqidan || 0) - reserved(S, 'juqidan', { noPills: true }); if (S.pills > have) S.pills = Math.max(0, have); }
+  function ready(S, k) {
+    const p = S.plans[k]; if (!p) return false; const A = ACTS[p.act];
+    if (!A.slots.every((sd, i) => sd.opt || p.cards[i])) return false;
+    if (A.fee && S.stones < A.fee) return false;
+    if (A.brew) { const b = S.brew[k]; if (!b) return false; if (RECIPES[b.r].maker && p.cards[0] !== 'p:' + RECIPES[b.r].maker) return false; }
+    const nd = planNeed(S, k, p);
+    for (const i in nd) if ((S.inv[i] || 0) - reserved(S, i, { except: k }) < nd[i]) return false;
+    return true;
+  }
+  const persons = p => p.cards.filter(r => r && r[0] === 'p').map(r => r.slice(2));
+  const items = p => p.cards.filter(r => r && r[0] === 'i').map(r => r.slice(2));
+  const statSum = (S, pids, ks) => pids.reduce((a, pid) => a + ks.reduce((b, k) => b + ((S.ppl[pid] || {})[k] || 0), 0), 0);
+  const who = (S, pids) => pids.map(pid => esc(pname(S, pid))).join('和');
+  function cardStats(S, pid) { const st = S.ppl[pid] || PEOPLE[pid].stats; return Object.entries(st).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k, v]) => k + v).join(' '); }
+  function estimate(S, k) {
+    const { act, x, y } = parseKey(k); const p = S.plans[k]; const ps = p ? persons(p) : [];
+    const dice = (ks, nd) => ps.length ? `掷 ${statSum(S, ps, ks)} 颗骰（${ks.join('+')}），${nd}` : `掷 ${ks.join('+')}，${nd}`;
+    const A = ACTS[act];
+    if (A.terra) return A.dice ? dice(A.dice, `要 ${A.need} 成`) : (A.cost ? '要两株凝露草当种子，不用掷骰。' : '不用掷骰，派人去就成。');
+    if (A.pills) {
+      const pl = Math.min(S.pills, S.inv.juqidan || 0);
+      if (S.xw >= XW_MAX) return '修为已经满了。';
+      const a = absorbAmount(S, pl, act === 'biguan');
+      return act === 'biguan' ? `一年大约能长 ${fmt(Math.min(a * 3.4, XW_MAX - S.xw))} 修为` : `这一季大约能长 ${fmt(a)} 修为${S.dorm ? '（大通铺人多，只分得到一小份）' : ''}`;
+    }
+    switch (act) {
+      case 'qianju': return `那一格的灵气${qiWord(S.q[id(x, y)])}，你现在住的地方${qiWord(S.q[id(S.home[0], S.home[1])])}。`;
+      case 'zulu': return S.stones >= 20 ? '灵石够了。' : `还差 ${20 - S.stones} 块灵石。`;
+      case 'caiyao': return dice(['悟', '隐'], '每成多采一株');
+      case 'toucai': return dice(['隐'], '要 2 成');
+      case 'tansuo': return dice(['隐', '体'], '要 3 成');
+      case 'chazhang': return dice(['隐', '悟'], '要 3 成');
+      case 'dating': return dice(['魅', '隐'], '要 2 成');
+      default: return '';
+    }
+  }
+  function usableAt(S, ref) {
+    const out = [];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const L = locAt(S, x, y); const home = isHome(S, x, y);
+      if (!L && !home) continue;
+      const nm = home ? (S.dorm ? '大通铺' : '住处') : L.name;
+      for (const a of actsAt(S, x, y)) {
+        if (a === 'qianju') continue;
+        const k = pkey(a, x, y);
+        if (ACTS[a].slots.some((sd, i) => { const w = slotReason(S, k, i, ref); return !w || w.includes('派上用场'); })) out.push(`${nm}·${ACTS[a].name}`);
+      }
+    }
+    return [...new Set(out)].sort((a, b) => /^(住处|大通铺)/.test(b) - /^(住处|大通铺)/.test(a));
+  }
+  function decreeMet(S, d) {
+    if (d.layer) return S.realm === '筑基' || layerOf(S.xw).L >= d.layer;
+    for (const k in d.items) if (avail(S, k, { noPills: true }) < d.items[k]) return false;
+    return true;
+  }
+  function objective(S) {
+    if (S.realm === '筑基') return '已经筑基了。';
+    if (S.dorm) return `攒够二十块灵石，把山脚的草庐租下来。手里有 ${S.stones} 块。`;
+    if (!S.form && has(S, 'zhenpan')) return '把草庐里那个旧阵盘布下去。';
+    if (S.apu.state === 'sick' && S.apu.known && !S.f.apuRefused) return `阿蒲撑到${seasonName(S.apu.due)}，给他送一碗退疟汤去。`;
+    if (S.f.jiashaQuest === 1) return '帮熊罴打听袈裟的下落，坊市的当铺可以问问。';
+    if (S.f.jiashaQuest === 2) return '袈裟在冯少手里，去要回来。';
+    if (S.xw >= XW_MAX && !has(S, 'zhujidan')) return '修为满了，还差一颗筑基丹。';
+    if (S.xw >= XW_MAX) return '冲击筑基。';
+    if ((S.f.caseClue || 0) >= 2 && !S.f.caseFound) return '名额的事不对劲，去丹房查查账。';
+    return `修到练气圆满，还差 ${Math.ceil(XW_MAX - S.xw)}。六年筑不了基，就要上散功台。`;
+  }
+
+  // ---------- 结算 ----------
+  function terraform(S, p, C) {
+    const A = ACTS[p.act], i = id(p.x, p.y), ps = persons(p), where = dirName(S, p.x, p.y);
+    if (!A.from.includes(S.ter[i])) { C.lines.push(`<p class="ln dim">${where}那块地已经变了，「${A.name}」没做成。</p>`); return; }
+    if (A.cost) for (const k in A.cost) take(S, k, A.cost[k]);
+    let r = null;
+    if (A.dice) {
+      r = check(statSum(S, ps, A.dice), A.need);
+      if (!r.ok) { C.lines.push(`<p class="ln"><b>${A.name}</b>：${who(S, ps)}在${where}干了一季，没干成。</p>${diceHTML(r, true)}`); return; }
+    }
+    const before = TER[S.ter[i]].name; S.ter[i] = A.terra;
+    C.lines.push(`<p class="ln"><b>${A.name}</b>：${who(S, ps)}把${where}的${before}改成了${TER[A.terra].name}。</p>${diceHTML(r, true)}`);
+  }
+  const RES = {
+    xiulian(S, p, C) { C.cult = true; },
+    biguan(S, p, C) { C.retreat = 4; },
+    tupo(S, p, C) { take(S, 'zhujidan'); C.tupo = true; C.lines.push('<p class="ln"><b>冲击筑基</b>：你吞下筑基丹，闭上眼睛。</p>'); },
+    buzhen(S, p, C) { take(S, 'zhenpan'); S.form = S.home.slice(); S.shared = 0; C.lines.push(`<p class="ln"><b>布阵</b>：${who(S, persons(p))}把阵盘埋在屋子底下。周围两格的灵气开始往这边流。附近的地，现在能动土了。</p>`); },
+    qianju(S, p, C) {
+      S.home = [p.x, p.y]; let t = '你搬到了新地方，搭了间庐。';
+      if (S.form) { S.form = [p.x, p.y]; S.shared = 0; t += '阵盘也挖出来，重新埋好了。'; }
+      if (hasCat(S)) t += `${catN(S)}在新家转了两圈，挑了块最暖和的地方趴下。`;
+      C.lines.push(`<p class="ln"><b>结庐</b>：${t}</p>`);
+    },
+    zulu(S, p, C) { S.stones -= 20; S.dorm = 0; S.home = [2, 4]; C.events.push('caolu'); C.lines.push('<p class="ln"><b>租草庐</b>：你交了二十块灵石的押金，周执事把钥匙扔给了你。</p>'); },
+    leishi: terraform, zhongshu: terraform, yinshui: terraform, kaitian: terraform,
+    liandan(S, p, C) {
+      const b = S.brew[p.key]; if (!b) return;
+      const R = RECIPES[b.r]; const [maker, helper] = [p.cards[0] && p.cards[0].slice(2), p.cards[1] && p.cards[1].slice(2)];
+      let n = b.n; for (const i in R.need) n = Math.min(n, Math.floor((S.inv[i] || 0) / R.need[i]));
+      if (n < 1) { C.lines.push(`<p class="ln dim"><b>炼丹</b>：药不够，${R.name}没炼成。</p>`); return; }
+      for (const i in R.need) take(S, i, R.need[i] * n);
+      const mk = esc(pname(S, maker));
+      let out, dice = '';
+      if (b.r === 'zhujidan') {
+        const r = check(S.ppl.you.悟 + 2 + (helper === 'banxia' ? 2 : 0), R.check); dice = diceHTML(r, true);
+        if (r.ok) { give(S, 'zhujidan'); out = `你守着炉子文火炼了一季${helper === 'banxia' ? '，半夏在边上看火、递药' : ''}。开炉的时候，一颗筑基丹滚了出来。`; }
+        else { give(S, 'yusui'); give(S, 'leiji'); out = '火候差了一点，紫芝焦了，这一炉没成。玉髓和雷击木还能用，紫芝和凝露草得再找。'; }
+      } else if (b.r === 'tuinue') {
+        give(S, 'tuinue', R.per * n); out = `${mk}把青蒿泡在冷水里，泡足一季，绞出汁来，得了 ${R.per * n} 碗退疟汤。` + eggNote(S, 'qinghao');
+      } else { give(S, 'juqidan', R.per * n); out = `${mk}${helper ? '和' + esc(pname(S, helper)) : ''}武火炼了一季，出了 ${R.per * n} 颗聚气丹。`; }
+      C.lines.push(`<p class="ln"><b>炼丹</b>：${out}</p>${dice}`);
+    },
+    zayi(S, p, C) {
+      const pid = persons(p)[0]; S.stones += 6;
+      const what = { you: '你在外门劈了一季柴', cat: `${catN(S)}在外门的伙房抓了一季耗子`, shen: '沈青禾在外门扫了一季院子' }[pid] || `${who(S, [pid])}在外门干了一季杂活`;
+      C.lines.push(`<p class="ln"><b>杂役</b>：${what}，挣了六块灵石。</p>`);
+    },
+    tongmen(S, p, C) { C.events.push('shen_visit'); },
+    chazhang(S, p, C) {
+      const ps = persons(p); const r = check(statSum(S, ps, ['隐', '悟']), 3);
+      if (r.ok) { C.lines.push(`<p class="ln"><b>查账</b>：${who(S, ps)}半夜摸进丹房，翻到了出丹的账本。</p>${diceHTML(r, true)}`); C.events.push('ledger'); }
+      else C.lines.push(`<p class="ln"><b>查账</b>：丹房夜里有人守着，${who(S, ps)}没找到机会进去。</p>${diceHTML(r, true)}`);
+    },
+    gaofa(S, p, C) { C.events.push('case_choice'); },
+    zhaoqian(S, p, C) { C.events.push('bribe'); },
+    qujiasha(S, p, C) { C.events.push({ id: 'jiasha_back', ctx: { who: persons(p)[0] } }); },
+    baixiong(S, p, C) { const g = items(p)[0] || null; if (g) take(S, g); C.events.push({ id: 'bear_visit', ctx: { gift: g } }); },
+    caiyao_x(S, p, C) {
+      const ps = persons(p);
+      if (S.zizhi > 0) { S.zizhi--; give(S, 'zizhi'); C.lines.push(`<p class="ln"><b>采紫芝</b>：${who(S, ps)}在黑风洞后山采了一朵紫芝。</p>`); }
+      else C.lines.push('<p class="ln"><b>采紫芝</b>：紫芝还没长出来，熊罴说再等等。</p>');
+    },
+    toucai(S, p, C) {
+      const ps = persons(p); const r = check(statSum(S, ps, ['隐']), 2);
+      if (r.ok) {
+        if (S.zizhi > 0) {
+          S.zizhi--; give(S, 'zizhi');
+          addKarma(S, '你偷过熊罴的紫芝。', -1, '你又去摘那朵紫芝，手被藤缠住了，越挣越紧。');
+          C.lines.push(`<p class="ln"><b>偷采紫芝</b>：趁洞主打盹，${who(S, ps)}摸走了一朵紫芝。</p>${diceHTML(r, true)}`);
+        } else C.lines.push(`<p class="ln"><b>偷采紫芝</b>：摸到后山，紫芝还没长出来，白跑一趟。</p>${diceHTML(r, true)}`);
+      } else {
+        S.bearMood -= 1; if (S.bearMood <= -2) S.f.bearHostile = 1;
+        C.lines.push(`<p class="ln bad"><b>偷采紫芝</b>：刚伸手就被一头黑熊撞见，挨了一顿骂，空手回来。${S.f.bearHostile ? '它放话说，再也别来黑风洞。' : ''}</p>${diceHTML(r, true)}`);
+      }
+    },
+    caiyao(S, p, C) {
+      const ps = persons(p); const r = check(statSum(S, ps, ['悟', '隐']), 1);
+      let herbs = 1 + r.hits; const thin = S.q[YAO] < .6 * S.valleyBase; if (thin) herbs = Math.max(1, herbs - 2);
+      give(S, 'ningcao', herbs);
+      const qt = qOf(S.season); let extra = '';
+      if (qt === 1 || qt === 2) { const h = r.hits >= 3 ? 2 : 1; give(S, 'qinghao', h); extra = `，谷口还割了 ${h} 把青蒿`; }
+      C.lines.push(`<p class="ln"><b>采药</b>：${who(S, ps)}去了灵药谷，采回凝露草 ${herbs} 株${extra}。${thin ? '谷里灵气薄了，草长得不好。' : ''}</p>${diceHTML(r, false)}`);
+      if (!S.f.seenBear && S.season >= 2) C.events.push('bear_sighting');
+    },
+    tansuo(S, p, C) {
+      const ps = persons(p); const r = check(statSum(S, ps, ['隐', '体']), 3);
+      const deja = !S.f.tanDeja && ps.includes('you') ? (S.f.tanDeja = 1, '水没过头顶的那一下，你忽然觉得这口潭你来过。') : '';
+      if (r.ok) { C.lines.push(`<p class="ln"><b>探索寒潭</b>：${who(S, ps)}潜到潭底，摸到一道石门。${deja}</p>${diceHTML(r, true)}`); C.events.push('ruins'); }
+      else C.lines.push(`<p class="ln"><b>探索寒潭</b>：潭水冰得人发抖，${who(S, ps)}摸了半天，只摸到一手青苔。${ps.includes('cat') ? catN(S) + '湿透了，三天没理你。' : ''}${deja}</p>${diceHTML(r, true)}`);
+    },
+    ganji(S, p, C) { C.events.push({ id: 'shop', ctx: { who: persons(p)[0] } }); },
+    baisun(S, p, C) { C.events.push(persons(p)[0] === 'banxia' ? 'sun_banxia' : 'sun'); },
+    dating(S, p, C) {
+      const ps = persons(p); const r = check(statSum(S, ps, ['魅', '隐']), 2);
+      if (r.ok) { C.lines.push(`<p class="ln"><b>打听</b>：${who(S, ps)}在当铺问出了点东西。</p>${diceHTML(r, true)}`); C.events.push('jiasha_clue'); }
+      else C.lines.push(`<p class="ln"><b>打听</b>：${who(S, ps)}问了一圈，没人见过什么袈裟。</p>${diceHTML(r, true)}`);
+    },
+    tanfang(S, p, C) {
+      const tang = items(p).includes('tuinue');
+      if (!S.f.seenCun) S.f.seenCun = 1;
+      if (tang && S.apu.state === 'sick') { take(S, 'tuinue'); C.events.push('cure'); } else C.events.push('village');
+    },
+  };
+
+  function autoSubmit(S, C) {
+    for (const x of S.decrees) {
+      if (x.st !== 'on') continue; const d = DEC[x.id];
+      const ok = d.layer ? (S.realm === '筑基' || layerOf(S.xw).L >= d.layer) : Object.keys(d.items).every(k => (S.inv[k] || 0) >= d.items[k]);
+      if (!ok) continue;
+      if (d.items) for (const k in d.items) take(S, k, d.items[k]);
+      x.st = 'done'; S.stones += d.reward;
+      C.lines.push(`<p class="ln"><b>交令</b>：${d.title}交上去了，赏了 ${d.reward} 块灵石。</p>`);
+    }
+  }
+  function worldTick(S, C) {
+    const L = C.lines;
+    let crop = 0;
+    for (let i = 0; i < W * H; i++) if (S.ter[i] === '田') crop += fieldYield(S.q[i]);
+    if (crop) { give(S, 'ningcao', crop); L.push(`<p class="ln"><b>灵田</b>：收了凝露草 ${crop} 株。</p>`); }
+    if (hasCat(S) && !S.f.catAwake) S.catSoak += S.q[id(S.home[0], S.home[1])];
+    if (S.form && !S.shared && !S.f.bearHostile && S.q[XIONG] < .85 * S.bearBase) S.bearLow++; else S.bearLow = 0;
+    if (S.form && dist(S.form, [7, 3]) <= 2 && S.q[YAO] < .95 * S.valleyBase) S.valleyLow++; else S.valleyLow = 0;
+    if (qOf(S.season) === 3) S.zizhi = Math.min(2, S.zizhi + 1);
+    for (const x of S.decrees) if (x.st === 'on' && S.season >= DEC[x.id].due) { x.st = 'fail'; L.push(`<p class="ln bad">${DEC[x.id].title}到期没交上，周执事在册子上记了你一笔。</p>`); }
+    if (S.apu.state === 'sick' && S.season >= S.apu.due) S.apu.state = 'dead';
+    if (qOf(S.season) === 3) {
+      const h = Math.min(S.outer, PAR.harvest); S.outer -= h; S.q[ZONG] += h;
+      L.push('<p class="ln dim">冬天最后一天，外门清退。山门外的散功台上站过几个人，夜里山顶亮了一下。</p>');
+    }
+  }
+
+  const TRIG = [
+    ['cun_rumor', S => S.season >= 3 && !S.f.seenCun],
+    ['laohan', S => S.season >= 5 && !S.f.laohanDone],
+    ['cat_awake', S => hasCat(S) && !S.f.catAwake && S.catSoak >= 520 && S.season >= 6],
+    ['bear_drain', S => S.bearLow >= 2 && !S.f.bearDrainDone && !S.f.bearHostile],
+    ['valley_drain', S => S.valleyLow >= 2 && !S.f.valleyDone],
+    ['jiasha_lost', S => S.bearMood >= 2 && S.season >= 6 && !S.f.jiashaQuest && !S.f.bearHostile],
+    ['clue_banxia', S => S.team.includes('banxia') && S.season >= 9 && !S.f.banxiaClue],
+    ['apu_dies', S => S.apu.state === 'dead' && S.apu.known && !S.f.apuDiesShown],
+    ['storm', S => qOf(S.season) === 1 && ((S.season >= 14 && !S.f.storm1) || (S.season >= 22 && !S.f.storm2 && !has(S, 'leiji') && !has(S, 'zhujidan')))],
+    ['mingE', S => [15, 19, 23].includes(S.season) && !S.f['mingE' + S.season]],
+    ['shen_sangong', S => S.season >= 21 && S.shen.state === 'waiting' && !S.f.shenSangong],
+    ['shen_gift', S => S.shen.state === 'inner' && S.season >= S.shen.giftAt && !S.f.shenGift],
+    ['sanxiu_back', S => S.f.sanxiuSaved && S.season >= S.f.sanxiuSaved + 2 && !S.f.sanxiuBack],
+    ['final_sangong', S => S.season > MAX_SEASON && S.realm !== '筑基' && !S.f.finalShown],
+  ];
+  const RANDOM = [
+    ['sanxiu', S => S.season >= 3],
+    ['boar', S => S.season >= 4],
+    ['trader', S => S.season >= 13],
+    ['bully', S => S.season >= 3],
+    ['meteor', S => S.season >= 6 && S.R > 300 && !S.dorm],
+    ['catgift', S => hasCat(S) && S.season >= 5],
+    ['beartea', S => !!S.f.bearAlly],
+    ['contest', S => S.season >= 7],
+  ];
+  function checkTriggers(S, quiet) {
+    for (const [eid, w] of TRIG) if (w(S) && !S.queue.some(e => (e.id || e) === eid)) {
+      S.queue.push(eid); if (eid === 'final_sangong') { S.f.finalShown = 1; S.ended = 'pending'; }
+    }
+    if (quiet && S.season <= MAX_SEASON && S.queue.length <= 1 && rng() < .4) {
+      const pool = RANDOM.filter(([eid, w]) => !S.f['r_' + eid] && w(S));
+      if (pool.length) { const [eid] = pool[Math.floor(rng() * pool.length)]; S.f['r_' + eid] = 1; S.queue.push(eid); }
+    }
+  }
+  const YEAR_LINES = ['开春了。外门有人说，今年山上的灵气又薄了一点。', '开春了。周执事说今年外门的月例减半，没说为什么。', '开春了。灵药谷的草比往年稀，大家都说是天时不好。', '开春了。外门的老人说，他刚上山那年，灵气浓得能在叶子上凝成露。'];
+
+  function endSeason(S) {
+    if (S.ended || S.queue.length) return false;
+    const C = { lines: [], events: [], retreat: 0, tupo: false, cult: false };
+    const startName = seasonName(S.season);
+    const plans = Object.keys(S.plans).map(k => Object.assign(S.plans[k], { key: k })).sort((a, b) => ACTS[a.act].order - ACTS[b.act].order);
+    for (const p of plans) {
+      const A = ACTS[p.act]; const ok = ready(S, p.key);
+      delete S.plans[p.key];
+      if (!ok) { C.lines.push(`<p class="ln dim">「${A.name}」还缺人或缺东西，没做成。</p>`); continue; }
+      if (A.when && !A.when(S)) { C.lines.push(`<p class="ln dim">「${A.name}」这一季做不成了。</p>`); continue; }
+      RES[p.act](S, p, C);
+    }
+    S.plans = {}; S.brew = {};
+    autoSubmit(S, C);
+    const n = C.retreat || 1;
+    S.retreatNote = n > 1 ? 1 : 0;
+    for (let t = 0; t < n; t++) {
+      if (t > 0) C.lines.push(`<h4>闭关 · ${seasonName(S.season)}</h4>`);
+      simSeason(S);
+      if ((C.cult || C.retreat) && S.realm !== '筑基') {
+        if (S.xw >= XW_MAX) { if (t === 0) C.lines.push('<p class="ln dim"><b>修炼</b>：修为已经满了，再吸也吸不进去。</p>'); }
+        else {
+          const pills = Math.min(S.pills, S.inv.juqidan || 0); if (pills) take(S, 'juqidan', pills);
+          const a = absorb(S, pills, !!C.retreat);
+          C.lines.push(`<p class="ln"><b>${C.retreat ? '闭关' : '修炼'}</b>：修为长了 ${fmt(a)}${pills ? `，吃了 ${pills} 颗聚气丹` : ''}${S.dorm ? '。大通铺人多，分到你身上的灵气不多' : ''}。</p>`);
+        }
+      }
+      worldTick(S, C);
+      S.season++;
+      if (S.season <= MAX_SEASON) {
+        activateDecrees(S, C.lines);
+        if (qOf(S.season) === 0 && yearOf(S.season) >= 3) C.lines.push(`<p class="ln dim">${pick(YEAR_LINES, yearOf(S.season))}</p>`);
+      } else break;
+    }
+    if (S.pills > (S.inv.juqidan || 0)) S.pills = S.inv.juqidan || 0;
+    if (S.xw >= XW_MAX && !S.f.fullShown) { S.f.fullShown = 1; C.lines.push('<p class="ln gold">你修到练气圆满了。接下来要一颗筑基丹，再过一道心魔劫。</p>'); }
+    if (S.season <= MAX_SEASON) C.lines.push(`<p class="ln dim">到${seasonName(S.season)}了。</p>`);
+    S.queue.push({ id: 'report', ctx: { title: n > 1 ? `闭关一年 · ${startName}起` : startName, lines: C.lines } });
+    if (C.tupo) S.queue.push('tupo');
+    for (const e of C.events) if (!S.queue.some(q => (q.id || q) === (e.id || e))) S.queue.push(e);
+    checkTriggers(S, true);
+    return true;
+  }
+
+  // ---------- 事件 ----------
+  const pre = S => S.retreatNote ? '你出关那天，' : '';
+  function bearMeet(S) { if (S.f.bearMet) return ''; S.f.bearMet = 1; return eggNote(S, 'xiong'); }
+  function shenToInner(S) { S.shen.state = 'inner'; S.shen.giftAt = S.season + 2; S.team = S.team.filter(x => x !== 'shen'); }
+  function tupoDice(S) {
+    const hq = S.q[id(S.home[0], S.home[1])];
+    const loc = hq >= 120 ? 2 : hq >= 60 ? 1 : 0;
+    const cat = S.f.catAwake && hasCat(S) ? 1 : 0;
+    const good = S.karma.reduce((a, k) => a + (k.w > 0 ? k.w : 0), 0) >= 3 ? 1 : 0;
+    const bad = S.karma.filter(k => k.w < 0).length;
+    const tries = S.tupoFails || 0;
+    return { n: S.ppl.you.心 + S.ppl.you.悟 + loc + cat + good + tries, need: 3 + Math.floor(bad / 2), loc, cat, good, bad, tries };
+  }
+  const bribePrice = S => 100 + 50 * (S.f.bribeCount || 0);
+  function giveMingE(S) { S.f.gotMingE = 1; give(S, 'zhujidan'); }
+  const SUN_LINES = ['孙老在打盹，药碾子还捏在手里。', '「坊市里那个卖元婴速成的，你可别信。」孙老说。', '孙老在给一个老太太号脉，摆摆手让你先等着。', '孙老在晒陈皮，问你要不要带点回去泡水。'];
+
+  const EVENTS = {
+    intro: {
+      title: '入山',
+      body: () => P('十六岁那年开春，你跟着收徒的执事上了云栖山。',
+        '测灵石只亮了三分。测石的长老本来已经低头记册子了，又抬起头多看了你一眼，看得你后背发紧。他什么也没说，在册子上给你记了个「外」字。',
+        '山门边立着一块石碑，刻着外门的规矩。第一条是：入门六年不能筑基者，散功下山。'),
+      choices: () => [{ text: '去外门报到', next: 'dorm' }],
+    },
+    dorm: {
+      title: '大通铺',
+      body: () => P('外门弟子住大通铺，一间屋二十几张铺，夜里谁翻个身全屋都听得见。',
+        '你左边是个姓沈的女弟子，比你早一年进门，正借着窗缝的光抄一本旧笔记。右边是老韩，三十多了，在外门待到了第六年。',
+        '管外门的周执事交代了几句：可以去灵药谷采药，可以在外门干杂活换灵石；宗门隔一阵会下一道令，按时交上有赏。「山脚有间空草庐，原先住的人下山了，」他说，「谁攒够二十块灵石押金，谁就搬过去。挤在这儿，修不出什么来。」',
+        '熄灯以后，老韩翻了个身，低声说：「熬到冬天，我就该上散功台了。」'),
+      choices: () => [
+        { text: '问他散功台是什么', run: S => { S.f.askedLaohan = 1; return P('老韩半天没出声。过了一会儿，他说：「睡吧。到冬天你自己看。」') + TIP; } },
+        { text: '不问', run: () => P('你闭上眼。屋里有人打呼噜，有人在小声背口诀。') + TIP },
+      ],
+    },
+    report: {
+      title: (S, c) => c.title,
+      body: (S, c) => c.lines.join('') || '<p class="ln dim">这一季没什么事。</p>',
+      choices: () => [{ text: '接着来' }],
+    },
+    caolu: {
+      title: '草庐',
+      body: () => P('草庐不大，一张床板，一个灶。你挪床板的时候，底下掉出一个积了灰的旧阵盘，还能用。',
+        '床板背面有人用刀刻了一行字：') + Q('清退不是下山。别信。——陆') + P('往西走一段，有口深潭，水黑得看不见底。'),
+      choices: () => [{ text: '把阵盘收好', next: 'cat_arrive', run: S => { give(S, 'zhenpan'); S.f.seenTan = 1; S.f.luCarving = 1; return small('得到一个旧阵盘。地图西边多了一处「寒潭」。'); } }],
+    },
+    cat_arrive: {
+      title: '门口的猫',
+      body: () => P('第二天一早开门，门槛上蹲着一只橘猫，很胖，像是在这儿等了很久。', '它盯着你看了好一会儿，那眼神不像在看生人。'),
+      input: { label: '给它起个名字', def: '大橘', max: 6 },
+      choices: () => {
+        const join = (S, input) => { const nm = String(input || '').trim().slice(0, 6) || '大橘'; S.names.cat = nm; S.f.catSeen = 1; if (!hasCat(S)) S.team.push('cat'); S.ppl.cat = { ...PEOPLE.cat.stats }; return nm; };
+        return [
+          { text: '把它抱进屋', run: (S, r, c, input) => { const nm = join(S, input); addKarma(S, `你收留了一只橘猫，叫它${nm}。`, 1); return P(`${esc(nm)}进了屋，绕着床板走了一圈，跳上去就睡了。`) + small(`${esc(nm)}跟你了：隐匿高，探路、摸东西都在行。`); } },
+          { text: '赶它走', run: (S, r, c, input) => { const nm = join(S, input); return P('你挥了挥手，它没动。你关上门，到中午再开门，它还蹲在那儿。你只好让它进来了。') + small(`${esc(nm)}跟你了：隐匿高，探路、摸东西都在行。`); } },
+        ];
+      },
+    },
+    bear_sighting: {
+      title: '山腰的石洞',
+      body: () => P('采药回来的路上，你看见山腰一个石洞口，有头黑熊坐在那儿晒野果，晒得很仔细，一颗一颗摆整齐。', '它也看见了你，没动，就那么看着。'),
+      choices: () => [{ text: '记下这个地方', run: S => { S.f.seenBear = 1; return small('地图上多了一处「黑风洞」。'); } }],
+    },
+    cun_rumor: {
+      title: '山下的村子',
+      body: () => P('外门有人从山下回来，说山脚那个村子在闹打摆子，已经走了两个老人，家家门口挂着艾草。'),
+      choices: () => [{ text: '记下', run: S => { S.f.seenCun = 1; return small('地图上多了一处「凡人村」。'); } }],
+    },
+    laohan: {
+      title: '散功台',
+      body: S => P('冬天最后一天，外门清退。',
+        '散功台在山门外头，一块磨得发亮的青石台子。老韩上去之前，把铺盖卷得整整齐齐，又把一双没穿过的布鞋塞给了你。',
+        '执法长老按住他的头顶。老韩张开嘴，吐出一口白气。那口气没散，打着旋往山顶飘过去了。',
+        '老韩从台上下来，像是一下子老了十岁。他冲你笑了笑：「陆小子当年也是这么下去的。下去以后，再没捎回来过一个字。」',
+        '走之前他又压低声音说了一句：「我第四年的时候，修为是外门第一。那年的名额给了别人。我去问过一回，后来就再没人理我。」'),
+      choices: () => [
+        { text: '送他到山门', run: S => { S.f.laohanDone = 1; clue(S); addKarma(S, '你送了老韩一程。', 1); return P('你一直送到山门口。老韩没回头。') + small('名额的事，好像有点不对劲。'); } },
+        { text: '回去修炼', run: S => { S.f.laohanDone = 1; clue(S); return P('你回去坐下修炼，半天静不下心。') + small('名额的事，好像有点不对劲。'); } },
+      ],
+    },
+    village: {
+      title: '凡人村',
+      body: S => {
+        const a = S.apu;
+        if (a.state === 'cured') return P('阿蒲在村口放牛，看见你，扯着嗓子喊了一声「仙人」。', '村口多了一座小庙，泥像的眉眼有点像你。');
+        if (a.state === 'dead') return a.known ? P('半夏家的门锁着。邻居说，她送走弟弟以后，就去城里给人帮工了。') : P('村口老槐树下多了几座新坟。最小的那座，听说是个放牛的孩子。');
+        if (a.known) return P('阿蒲还在烧。半夏看见你，眼睛亮了一下，又暗下去。') + small(`阿蒲撑到${seasonName(a.due)}。${S.recipes.tuinue ? '退疟汤你会泡：青蒿一把，冷水泡一季。' : '坊市的孙老好像懂这个病。'}泡好以后放进「探访」的汤药格带来。`);
+        return P('村子里很静。好几户门口挂着艾草，屋里有人在打摆子，一阵冷一阵热。',
+          '村口一户人家，一个十来岁的男孩躺在床上，烧得说胡话。他姐姐蹲在灶边熬药，熬的是她爹留下的方子。她爹是村里的郎中，开春的时候也是这么走的。',
+          '「我叫许半夏，他是阿蒲。」她头也没抬，「这药不管用，我知道。可总得熬点什么。」');
+      },
+      choices: S => {
+        const a = S.apu;
+        if (a.state !== 'sick' || a.known) return [{ text: '离开' }];
+        return [
+          { text: '我想想办法', run: S => { S.apu.known = 1; give(S, 'qinghao');
+            return P('半夏这才抬起头看了你一眼。她从墙角抓了一把青蒿塞给你：「老人都说这个管用，可我怎么熬都没用。」') + small(`得到一把青蒿。阿蒲撑到${seasonName(S.apu.due)}。${S.recipes.tuinue ? '退疟汤你会泡：青蒿一把，冷水泡一季。' : '坊市的孙老好像懂这个病。'}青蒿夏秋两季在灵药谷口也能割到。`); } },
+          { text: '修士不管凡人的事', run: S => { S.apu.known = 1; S.f.apuRefused = 1; return P('你走的时候，半夏没抬头。'); } },
+        ];
+      },
+    },
+    cure: {
+      title: '一碗苦汤',
+      body: () => P('你把汤喂给阿蒲。孩子皱着脸喝完，半夜出了一身汗，第二天早上烧退了。', '半夏在床边守到天亮，眼睛熬得通红。'),
+      choices: () => [{ text: '把方子写下来留给村里', next: 'banxia_join', run: S => {
+        S.apu.state = 'cured'; S.apu.known = 1; S.ppl.you.心 += 1; S.f.wroteRecipe = 1;
+        addKarma(S, '你用冷水泡的青蒿汤救了阿蒲。', 2);
+        return P('你把方子写在一张黄纸上，交给村里的老人。照着方子，另外几个病人也救了回来。') + small('心性 +1。') + eggNote(S, 'qinghao');
+      } }],
+    },
+    banxia_join: {
+      title: '许半夏',
+      body: () => P('过了几天，半夏背着个包袱上了山，包袱里是她爹的药罐，还有一本手写的药书。',
+        '「我没灵根，修不了仙，这个我知道，」她说，「可你们山上总得有人熬药吧。我认药比谁都准。」',
+        '「阿蒲有村里人照看，冬天我得回去陪他过年。」'),
+      choices: () => [
+        { text: '那就留下吧', run: S => { if (!S.team.includes('banxia')) S.team.push('banxia'); S.ppl.banxia = { ...PEOPLE.banxia.stats }; S.recipes.juqidan = 1; S.f.banxiaJoined = 1;
+          return P('她把药罐摆在你的灶台边，又把药书翻到折了角的那一页：「聚气丹，我爹以前给山上的人炼过。」') + small('许半夏跟你了。她是凡人，修不了仙，会老，冬天回村。炼丹交给她，能省下你的时间。学会了聚气丹。'); } },
+        { text: '山上不安全，你回去吧', run: S => { S.f.banxiaRefused = 1; return P('「我知道不安全，」她说，「我爹以前也老这么说。」她在门口站了一会儿，还是下山了。'); } },
+      ],
+    },
+    apu_dies: {
+      title: '没熬过冬天',
+      body: S => S.retreatNote ? P('你出关以后才听说，阿蒲没熬过那个冬天。', '你闭关那一年，半夏来山下等过你几回。') : P('村里有人捎话上山：阿蒲没熬过这个冬天。'),
+      choices: () => [{ text: '……', run: S => { S.f.apuDiesShown = 1; addKarma(S, '阿蒲死在了冬天。你知道他病了。', -2, '雪地里站着一个放牛的孩子，他问你：「仙人，那天你怎么没来？」'); return ''; } }],
+    },
+    sun: {
+      title: '孙老',
+      body: S => {
+        if (!S.f.sunMet) return P('坊市角上有个药摊，摊主是个白胡子老头，卖的都是凡药。', '「老朽姓孙。」他一边抓药一边说，「修士来我这儿买凡药的，可不多见。」', '他抓药不用秤，一把下去就是一钱，手稳得出奇。你注意到，他从来不往山上那边看。');
+        if (S.f.wroteRecipe && !S.f.handwriting) return P('孙老手里拿着你写给村里的那张方子，看了很久。', '「这字……」他把方子折好还给你，「跟我师父传下来的一张旧方子，一笔一划都像。那张方子是三百年前的，落款两个字：稚川。」') + (S.f.tanOpen ? P('你想起寒潭石室里那具骸骨。') : '');
+        if (!S.f.sunReveal && S.season >= 13 && ((S.f.handwriting && S.sunTrust >= 3) || S.sunTrust >= 5))
+          return P('这天孙老收了摊，带你到后院，给你倒了一碗茶。', '「四十年前，我也是云栖宗外门的。」他说，「下品灵根，熬了六年，没筑上基，上了散功台。」',
+            '「散掉的那口气，不是还给天地。散功台底下刻着阵纹，那口气顺着阵纹往山顶流，流进护山大阵里。我在山下看了四十年，每年冬天，山顶那片光都要亮一下。」',
+            '他从柜子里取出一张发黄的纸：「筑基丹的方子，我师父传下来的。我用不上了，你拿着。」');
+        return P(pick(SUN_LINES, S.season));
+      },
+      choices: S => {
+        if (!S.f.sunMet) return [{ text: '跟他聊两句', run: S => { S.f.sunMet = 1; S.f.seenCun = 1; S.recipes.tuinue = 1; S.sunTrust++;
+          return P('「山下村子在闹疟，」孙老说，「凡人的病，你们修士一般是不管的。」他瞥了你一眼，「真要管，青蒿记得用冷水泡，别下锅。」') + small('学会了退疟汤：青蒿一把，冷水泡一季。有了自己的住处才能泡。') + eggNote(S, 'sun'); } }];
+        if (S.f.wroteRecipe && !S.f.handwriting) return [{ text: '……', run: S => { S.f.handwriting = 1; S.sunTrust++; return ''; } }];
+        if (!S.f.sunReveal && S.season >= 13 && ((S.f.handwriting && S.sunTrust >= 3) || S.sunTrust >= 5)) return [{ text: '收下', run: S => { S.f.sunReveal = 1; S.f.knowSangong = 1; S.recipes.zhujidan = 1; give(S, 'zizhi');
+          return small('学会了筑基丹的方子，还得了一朵紫芝。雷击木要等打雷的天气，坊市偶尔也有人卖。'); } }];
+        return [{ text: '陪他坐一会儿', run: S => { S.sunTrust = Math.min(5, S.sunTrust + 1); return ''; } }];
+      },
+    },
+    sun_banxia: {
+      title: '半夏去了趟坊市',
+      body: () => P('半夏去孙老那儿待了一季，回来的时候背着一包晒干的药材。', '「孙爷爷说我认药比他年轻的时候还准，」她说，「他还问起你，让你有空自己去一趟。」'),
+      choices: () => [{ text: '收下药材', run: S => { S.sunTrust = Math.min(5, S.sunTrust + 1); give(S, 'ningcao', 2); return small('得到凝露草两株。'); } }],
+    },
+    shen_visit: {
+      title: '沈青禾',
+      body: S => {
+        if (!S.f.shenTalk) return P('沈青禾还在抄那本笔记，字小得像蚂蚁，一页一页抄得整整齐齐。', '「一个下山的师兄留在铺底下的，」她说，「讲怎么在大通铺里也能多吸一口灵气。」她把本子推给你：「拿去抄吧。咱们这种灵根，只能多下点笨功夫。」');
+        if (S.season >= 7 && !S.f.notebook) return P('沈青禾在铺上算日子。「外门每年一个筑基丹名额，给修为最高的人。前年给了周家的表少爷，去年给了李师姐。」她停了一下，「李师姐的修为不如我。外门的人都知道，可谁也不说。」', '她把笔记翻到最后一页，指给你看。页边上有一行很小的字，墨色跟正文不一样：') + Q('清退不是下山。——陆') + P('「我一直没看懂，」她说，「陆师兄是谁，你知道吗？」');
+        return P('沈青禾还在抄书。', `「还有 ${Math.max(0, 20 - S.season)} 季，」她头也不抬，「来得及。」`);
+      },
+      choices: S => {
+        if (!S.f.shenTalk) return [
+          { text: '以后一起修炼吧', run: S => { S.f.shenTalk = 1; S.ppl.you.悟 += 1; if (!S.team.includes('shen')) S.team.push('shen'); S.ppl.shen = { ...PEOPLE.shen.stats }; return small('抄完笔记，悟性 +1。沈青禾跟你搭伙了：采药、杂役、查东西都能叫她。'); } },
+          { text: '谢过她，各练各的', run: S => { S.f.shenTalk = 1; S.ppl.you.悟 += 1; return small('抄完笔记，悟性 +1。'); } },
+        ];
+        if (S.season >= 7 && !S.f.notebook) {
+          const mark = S => { S.f.notebook = 1; S.f.shenClue = 1; clue(S); };
+          const out = [];
+          if (S.f.luCarving) out.push({ text: '把床板背面那行字告诉她', run: S => { mark(S); return P('她听完，很久没说话。', '最后她把本子合上：「后年冬天，就轮到我了。」') + small('名额的事，好像有点不对劲。'); } });
+          out.push({ text: '不知道', run: S => { mark(S); return P('「那就算了。」她把本子收了起来。') + small('名额的事，好像有点不对劲。'); } });
+          return out;
+        }
+        const out = [];
+        if (S.shen.state === 'waiting' && has(S, 'zhujidan')) out.push({ text: '把一颗筑基丹给她', run: S => { take(S, 'zhujidan'); shenToInner(S); addKarma(S, '你把自己的筑基丹给了沈青禾。', 2); return P('她愣了好一会儿，最后说：「这个我记着。」') + small('沈青禾筑基去了，离开了队伍。'); } });
+        out.push({ text: '告辞' });
+        return out;
+      },
+    },
+    bear_visit: {
+      title: '黑风洞',
+      body: (S, c) => (S.f.bearMet
+        ? P(S.bearMood >= 2 ? '熊罴正在洞口晒野果，看见你，往旁边挪了挪，给你让出半块石头。' : '熊罴在洞口晒野果，看见你，哼了一声：「又来了。」')
+        : P('洞口那头黑熊站了起来，比门板还宽。它打量你半天：「外门的？来干啥？」', '洞里收拾得挺干净。石台上供着一件旧袈裟，边都磨毛了。', '「祖上传的。」熊说，「我叫熊罴，吃素，三百年了。」'))
+        + (c.gift ? small(`你带了一份${iname(c.gift)}。`) : ''),
+      choices: (S, c) => {
+        const gb = c.gift ? (c.gift === 'zizhi' ? 2 : 1) : 0;
+        const gl = c.gift ? `熊罴收下了${iname(c.gift)}。` : '';
+        const n = S.ppl.you.魅 + S.ppl.you.心;
+        return [
+          { text: '坐下聊聊', note: `掷 ${n} 颗骰（魅+心），要 2 成`, check: { n, need: 2 }, run: (S, r) => {
+            const tail = bearMeet(S); S.bearMood += gb + (r.ok ? 1 : 0);
+            return P(gl, r.ok ? '你们从打坐聊到吃素，又聊到那件袈裟是哪一辈传下来的。熊罴话不多，可也没赶你。' : '你说了几句，它没接话。过了一会儿，它打了个哈欠，你起身告辞。') + tail;
+          } },
+          { text: '告辞', run: S => { const tail = bearMeet(S); S.bearMood += gb; return P(gl, '你行了个礼，走了。') + tail; } },
+        ];
+      },
+    },
+    jiasha_lost: {
+      title: '袈裟丢了',
+      body: () => P('熊罴半夜来敲你的门，敲得很轻。', '「袈裟没了，」它说，「我就下山去了趟溪边，回来石台上就空了。」它在门口坐下，半天没再说话。'),
+      choices: () => [
+        { text: '我帮你找', run: S => { S.f.jiashaQuest = 1; return P('熊罴看了你一眼，点点头。') + small('坊市的当铺、旧货摊多，可以派人去「打听袈裟」。'); } },
+        { text: '这事我帮不上', run: S => { S.f.jiashaQuest = -1; return P('熊罴点点头，起身走了。后来你再去黑风洞，它总在洞里坐着，不太出来。'); } },
+      ],
+    },
+    jiasha_clue: {
+      title: '当铺',
+      body: () => P('当铺的伙计压低了声音：「前几天有个内门的公子来问过，收不收佛门的法器。说他手里有一件袈裟，穿着能压心魔。我们没敢收。」', '「姓冯，」伙计说，「城里冯家的小少爷，去年才进的内门，没在外门待过一天。」'),
+      choices: () => [{ text: '记下', run: S => { S.f.jiashaQuest = 2; return small('袈裟在冯少手里。可以派人去宗门「去要袈裟」。'); } }],
+    },
+    jiasha_back: {
+      title: '冯少的小院',
+      body: (S, c) => P('冯少住在内门边上一座小院，门口挂着两盏灯笼。从窗缝里看进去，那件袈裟就叠在他屋里的蒲团上。') + small(`去的是${esc(pname(S, c.who))}。`),
+      choices: (S, c) => {
+        const got = (S, text) => { S.f.jiashaQuest = 3; S.queue.unshift('bear_joins'); return P(text); };
+        const st = (S.ppl[c.who] || {}).隐 || 0;
+        const out = [{ text: '趁夜摸进去拿', note: `掷 ${st} 颗骰（隐），要 2 成`, check: { n: st, need: 2 }, run: (S, r) => {
+          if (r.ok) return got(S, `${esc(pname(S, c.who))}半夜翻进小院，把袈裟叼了出来。`);
+          const lose = c.who === 'you' ? hurtXw(S, 6) : 0;
+          return P('刚翻进院墙就被护院发现了，挨了一顿打。') + small(`${lose ? `修为 -${lose}。` : ''}袈裟还在冯少手里，下一季可以再去。`);
+        } }];
+        if (c.who === 'you') { const n = S.ppl.you.魅 + S.ppl.you.心; out.push({ text: '当面找他要', note: `掷 ${n} 颗骰（魅+心），要 2 成`, check: { n, need: 2 }, run: (S, r) => {
+          if (!r.ok) return P('冯少把门一关：「什么袈裟，没见过。」') + small('下一季可以再去。');
+          S.f.fengClue = 1; clue(S);
+          return got(S, '冯少一开始不认。你说出黑风洞三个字，他的脸白了，把袈裟扔给你，又压低声音：「这事你别往外说。我这名额是家里花了三百块灵石买的，传出去……」他没往下说。');
+        } }); }
+        out.push({ text: '先回去', run: () => P('你先回去了。') });
+        return out;
+      },
+    },
+    bear_joins: {
+      title: '袈裟',
+      body: () => P('你把袈裟送回黑风洞。熊罴捧着它看了很久，一处一处地摸那几块磨毛的边。', '「这条命，算我欠你的，」它说，「以后有力气活，喊我。」'),
+      choices: () => [{ text: '好', run: S => { S.f.bearAlly = 1; if (!S.team.includes('bear')) S.team.push('bear'); S.ppl.bear = { ...PEOPLE.bear.stats };
+        return small('熊罴跟你了：力气大，垒石、引水、下潭都在行，不进山门。黑风洞能「采紫芝」了。') + eggNote(S, 'jiasha'); } }],
+    },
+    bear_drain: {
+      title: S => S.bearMood >= 2 ? '熊罴来了' : '熊罴找上门',
+      body: S => {
+        if (S.bearMood >= 2) return P(`${pre(S)}熊罴拎着一串野果来了，在门口坐了半天才开口：`, '「你那阵……我洞里薄了。我不是要计较，就是夜里打坐总觉得少点什么。」');
+        return P(`${pre(S)}「哐」的一声，柴门被撞开了。`, '一头黑熊堵在门口，喘着粗气：「你那阵把我洞里的灵气抽走了一成多！我在这山里五百年，没见过这么干的。」') + small('它没说错：聚灵阵抽的是周围两格，黑风洞正好在里面。');
+      },
+      choices: S => {
+        const done = () => { S.f.bearDrainDone = 1; S.f.seenBear = 1; };
+        const out = [
+          { text: '改阵纹，让开黑风洞', note: '阵还在，吸力减半，不再抽黑风洞', run: S => { done(); S.shared = 1; S.bearMood += 1; addKarma(S, '你改了阵纹，把黑风洞让了出来。', 1); return P('你当着它的面改了阵纹。熊罴看你改完，点点头走了。'); } },
+          { text: '撤阵，赔个不是', note: '阵盘收回来，以后还能再布', run: S => { done(); S.form = null; S.shared = 0; give(S, 'zhenpan'); S.bearMood += 1; addKarma(S, '你撤了阵，跟熊罴赔了不是。', 1); return P('你把阵盘挖了出来，跟它赔了不是。熊罴哼了一声走了。过了几天，你门口多了一串野果。'); } },
+        ];
+        if (S.bearMood >= 2) out.push({ text: '装没听见', run: S => { done(); S.bearMood -= 1; addKarma(S, '熊罴来找你商量，你装没听见。', -1, '熊罴坐在你门口，一直坐着，一句话也不说。'); return P('熊罴等了一会儿，把野果放在门口，走了。'); } });
+        else {
+          const n = S.ppl.you.体 + S.ppl.you.心;
+          out.push({ text: '跟它打', note: `掷 ${n} 颗骰（体+心），要 3 成`, check: { n, need: 3 }, run: (S, r) => {
+            done(); S.f.bearHostile = 1;
+            if (r.ok) {
+              const leak = S.bear * .2; S.bear -= leak; S.q[XIONG] += leak;
+              addKarma(S, '你打伤了熊罴，占了黑风洞的灵气。', -1, '黑风洞空了，那件袈裟上落满了灰。熊罴站在洞口问你：「这山是你的？」');
+              return P('你借着阵里的灵气硬接了它三掌。熊罴退了出去，退得很慢。', '它受了伤，身上散出来的灵气落回了黑风洞。') + small('熊罴记恨你了，黑风洞不会再让你进。');
+            }
+            const lose = hurtXw(S, 25); S.form = null; S.shared = 0;
+            return P('它一巴掌把你拍出门去，撞塌了半面墙。阵盘被踩成了两半。') + small(`修为 -${lose}，散掉的灵气落回了屋里。阵盘毁了，坊市能再买。熊罴记恨你了。`);
+          } });
+        }
+        return out;
+      },
+    },
+    valley_drain: {
+      title: '外门来人',
+      body: S => {
+        const d = 1 - S.q[YAO] / S.valleyBase; const amt = d < .15 ? '一些' : d < .35 ? '一两成' : '好几成';
+        return P(`${pre(S)}周执事带着几个外门弟子找上门来。`, `「灵药谷是外门大家采药的地方，」他说，「你在谷边上布阵，谷里的灵气被你抽走了${amt}。」`, '后面几个弟子没出声，都看着你。');
+      },
+      choices: S => [
+        { text: '撤阵', note: '阵盘收回来', run: S => { S.f.valleyDone = 1; S.form = null; S.shared = 0; give(S, 'zhenpan'); addKarma(S, '你撤了阵，把灵药谷让了出来。', 1); return P('你当着他们的面把阵盘挖了出来。周执事点点头，带人走了。'); } },
+        { text: '赔二十块灵石', ok: S.stones >= 20, why: '灵石不够二十块', run: S => { S.f.valleyDone = 1; S.stones -= 20; return P('周执事收了灵石，在册子上记了一笔：「下不为例。」'); } },
+        { text: '不理他们', run: S => { S.f.valleyDone = 1; const pen = Math.min(15, S.stones); S.stones -= pen; addKarma(S, '外门的人来找你，你没理。', -1, '灵药谷口站满了外门弟子，谁也不说话，都看着你。'); return P('周执事看了你一会儿，转身走了。第二天，外门罚了你的灵石。') + small(`灵石 -${pen}。`); } },
+      ],
+    },
+    clue_banxia: {
+      title: '紫芝',
+      body: () => P('半夏一边晒紫芝一边说：「丹房每年秋天都来村里收紫芝，一收就是三朵。我爹在的时候就是这样。」', '「三朵？」你问。宗门说筑基丹一年只炼一颗，一颗只用一朵紫芝。', '半夏想了想：「那剩下两朵呢？」'),
+      choices: () => [{ text: '记下', run: S => { S.f.banxiaClue = 1; clue(S); return small('名额的事，好像有点不对劲。'); } }],
+    },
+    ledger: {
+      title: '丹房的账',
+      body: () => P('丹房的出丹账记得很细。每年秋天开一炉筑基丹，一炉三颗。一颗写着「发外门」，另外两颗写着「炉损」。',
+        '你往前翻了五年，年年都是两颗炉损。炉损那几天的旁边，还记着几笔进账：冯家送礼，周家送礼。',
+        '外门的人都以为一年只有一颗，问谁都是这么说。所以这事一直藏得住。'),
+      choices: () => [
+        { text: '抄一份带走', next: 'case_choice', run: S => { S.f.caseFound = 1; S.f.ledgerCopy = 1; return small('你抄下了这五年的出丹账。'); } },
+        { text: '原样放回去', next: 'case_choice', run: S => { S.f.caseFound = 1; return P('你把账本照原样放好，退了出来。'); } },
+      ],
+    },
+    case_choice: {
+      title: '怎么办',
+      body: S => P('名额的事，你现在知道了。') + small(`手里的凭据：${S.f.ledgerCopy ? '一份账本抄本' : '只有你自己看见的'}${S.f.banxiaJoined ? '，半夏能证明丹房每年收三朵紫芝' : ''}${S.f.fengClue ? '，冯少亲口说过名额是买的' : ''}。`),
+      choices: S => {
+        const n = S.ppl.you.魅 + S.ppl.you.心 + (S.f.ledgerCopy ? 2 : 0) + (S.f.banxiaJoined ? 1 : 0) + (S.f.fengClue ? 1 : 0);
+        const out = [];
+        if (!S.f.caseBuried) out.push({ text: '告到执法堂', note: `掷 ${n} 颗骰（魅+心，加上凭据），要 3 成`, check: { n, need: 3 }, run: (S, r) => {
+          if (r.ok) {
+            S.f.caseExposed = 1; addKarma(S, '你告发了丹房的名额买卖。', 2);
+            let t = P('执法堂查了半个月。钱管事被废了修为，赶下了山。宗门贴出告示：从今年起，外门的筑基丹名额改成三个。', '可你记得执法长老合上账本时问的那句话。他问的不是钱，是「这本账，还有谁看过」。');
+            if (S.season >= 19 && S.shen.state === 'waiting') { shenToInner(S); t += P('沈青禾的名字补进了今年的名额。'); }
+            return t;
+          }
+          S.f.caseBuried = 1;
+          return P('执法长老听完，看了你半天：「丹房炉损，年年都有，这有什么好告的。」', '回去的路上，你总觉得有人在后面跟着。') + small('这条路走不通了。钱管事那边，还能去找。');
+        } });
+        if (S.f.bribeYear !== yearOf(S.season)) out.push({ text: '去找钱管事', next: 'bribe', run: () => '' });
+        out.push({ text: '先不声张', run: () => P('你把这事压在了心里。') + small('想好了，可以再去宗门找执法堂，或者找钱管事。') });
+        return out;
+      },
+    },
+    bribe: {
+      title: '钱管事',
+      body: S => P('钱管事把门关上，给你倒了一杯茶。', S.f.bribeCount ? `「又来了？」他说，「今年的价，${bribePrice(S)} 块灵石。」` : `「明人不说暗话，」他说，「一颗，${bribePrice(S)} 块灵石。这事你就当没看见。」`) + small(`你手里有 ${S.stones} 块灵石。`),
+      choices: S => [
+        { text: '买', ok: S.stones >= bribePrice(S), why: `灵石不够 ${bribePrice(S)} 块`, run: S => { S.stones -= bribePrice(S); S.f.bribeDone = 1; S.f.bribeYear = yearOf(S.season); S.f.bribeCount = (S.f.bribeCount || 0) + 1; give(S, 'zhujidan');
+          addKarma(S, '你从钱管事手里买了一颗筑基丹。', -1, '账本一页一页翻过去，每一页的「炉损」旁边，都写着你的名字。'); return P('钱管事从柜子最底下摸出一个小瓷瓶，推到你面前。') + small('得到一颗筑基丹。'); } },
+        { text: '再想想', run: () => P('「不急，」钱管事说，「你想好了再来。」') },
+      ],
+    },
+    mingE: {
+      title: '名额',
+      body: S => {
+        const s = S.season;
+        if (S.f.caseExposed) {
+          const names = [];
+          if (s === 19 && S.shen.state === 'waiting') names.push('沈青禾');
+          if (S.xw >= XW_MAX && !has(S, 'zhujidan') && !S.f.gotMingE) names.push('你');
+          return P('执事堂门口贴出了今年的筑基丹名额：外门三个。') + (names.length ? P(`名单上有${names.join('、')}。`) : P('名单上没有你认识的人。'));
+        }
+        const fam = pick(['冯家', '周家', '李家'], s);
+        return P(`执事堂门口贴出了今年的筑基丹名额：一个，给了${fam}的一个远房亲戚。外门的人看完告示，各自散了。`)
+          + (s === 19 && S.shen.state === 'waiting' ? P('沈青禾在告示前站了很久。她回到铺上，接着抄书。今年冬天，就轮到她了。') : '')
+          + (s === 23 ? P('今年是你的第六年。') : '');
+      },
+      choices: S => {
+        const s = S.season; const done = S => { S.f['mingE' + s] = 1; };
+        if (S.f.caseExposed) return [{ text: '知道了', run: S => {
+          done(S); let t = '';
+          if (s === 19 && S.shen.state === 'waiting') { shenToInner(S); t += P('沈青禾领了丹，搬去了内门。'); }
+          if (S.xw >= XW_MAX && !has(S, 'zhujidan') && !S.f.gotMingE) { giveMingE(S); t += small('你领到了一颗筑基丹。'); }
+          return t;
+        } }];
+        const out = [];
+        if (s === 19 && S.shen.state === 'waiting') {
+          if (has(S, 'zhujidan')) out.push({ text: '把你的筑基丹给沈青禾', run: S => { done(S); take(S, 'zhujidan'); shenToInner(S); addKarma(S, '你把自己的筑基丹给了沈青禾。', 2); return P('沈青禾愣了好一会儿，最后说：「这个我记着。」'); } });
+          if (S.f.caseFound && !S.f.caseBuried) out.push({ text: '拿着账本去告', next: 'case_choice', run: S => { done(S); return ''; } });
+        }
+        out.push({ text: '走开', run: S => { done(S); return ''; } });
+        return out;
+      },
+    },
+    shen_sangong: {
+      title: '沈青禾',
+      body: () => P('冬天最后一天，沈青禾上了散功台。', '她把那本笔记留在了你的铺上。执法长老按住她的头顶，那口白气往山顶飘过去的时候，山顶的光亮了一下。', '她从台上下来，朝你这边看了一眼，背着包袱走了。'),
+      choices: () => [{ text: '……', run: S => { S.f.shenSangong = 1; S.shen.state = 'gone'; S.team = S.team.filter(x => x !== 'shen');
+        if (S.f.caseFound && !S.f.caseExposed) addKarma(S, '你知道名额是怎么回事，没去告。沈青禾上了散功台。', -2, '沈青禾站在散功台上回头看你，嘴动了动，你听不见她说什么。');
+        return ''; } }],
+    },
+    shen_gift: {
+      title: '内门来人',
+      body: () => P('沈青禾回来看你，穿着内门的青袍。', '「药园分的，我用不上。」她塞给你一个布包，「还有两颗，内门发的。」', '布包里是一朵紫芝，两颗聚气丹。'),
+      choices: () => [{ text: '收下', run: S => { S.f.shenGift = 1; give(S, 'zizhi'); give(S, 'juqidan', 2); if (!S.recipes.zhujidan) { S.recipes.zhujidan = 1; return small('得到紫芝一朵、聚气丹两颗。她还给你抄了一张筑基丹的方子。'); } return small('得到紫芝一朵、聚气丹两颗。'); } }],
+    },
+    storm: {
+      title: '雷雨',
+      body: () => P('夏天一场雷雨下了一夜。天亮的时候，有人说山腰那棵老松被雷劈开了，树芯烧得发红。', '雷击木，炼筑基丹用得上。'),
+      choices: S => {
+        const done = S => { if (!S.f.storm1) S.f.storm1 = 1; else S.f.storm2 = 1; };
+        const out = [];
+        if (S.f.bearAlly) out.push({ text: '叫熊罴去', run: S => { done(S); give(S, 'leiji'); return P('熊罴冒着雨上了山，回来的时候扛着半截树芯。') + small('得到雷击木。'); } });
+        const n = S.ppl.you.体 + S.ppl.you.心;
+        out.push({ text: '自己冒雨去', note: `掷 ${n} 颗骰（体+心），要 2 成`, check: { n, need: 2 }, run: (S, r) => { done(S); if (r.ok) { give(S, 'leiji'); return P('你在泥里滑了好几跤，总算把树芯挖了出来。') + small('得到雷击木。'); } return P('你去晚了一步，树芯已经被人挖走了。'); } });
+        out.push({ text: '等雨停', run: S => { done(S); return P('等你去的时候，树芯已经被人挖走了。'); } });
+        return out;
+      },
+    },
+    cat_awake: {
+      title: '猫说话了',
+      body: S => P(`半夜你被推醒，枕头边只有${catN(S)}。`, '「醒醒，」它说，「阵眼那块石头歪了，灵气往外漏。」', '你坐起来看着它。它舔了舔爪子，又说：「你以前也老是这么摆，说了多少回都不改。」', '你问它「以前」是什么时候。它把脸埋进尾巴里，不吭声了。'),
+      choices: () => [{ text: '……你会说话？', run: S => {
+        S.f.catAwake = 1; S.ppl.cat.悟 += 2; S.ppl.cat.心 += 1;
+        const nm = catN(S); const motto = S.names.cat === '大橘' ? '大橘为重' : `${nm}为重`;
+        return P(`「会说话怎么了。」${nm}跳下床，「${motto}。以后你修炼，我在边上看着。」`) + small(`${nm}悟性 +2，心性 +1。冲击筑基的时候它在边上，你多掷一颗骰。`) + eggNote(S, 'dajv');
+      } }],
+    },
+    ruins: {
+      title: '潭底石室',
+      body: S => (S.f.tanRespect ? P('石门还是那道石门，骸骨还那样坐着。') : P('潭底有道石门。你的手刚碰上去，门就开了，像是一直在等这只手。', '门后是一间干燥的石室。蒲团上坐着一具骸骨，衣冠还整整齐齐。'))
+        + P('石壁上刻着几行字：') + Q('余号稚川子，炼丹一生，最得意的是一个方子：青蒿一握，以水二升渍，绞取汁，尽服之。后来人拿走我的东西无妨，拿去救人就好。若后来人能读到这里，替我看一眼，云栖山的灵气还剩几分。')
+        + (S.f.wroteRecipe ? P('石壁上的笔画，跟你写给村里那张方子一模一样。') : '')
+        + P('骸骨身上裹着一层淡淡的光，是封住的灵气。'),
+      choices: () => [
+        { text: '磕三个头，解开封印', next: 'fudi', run: S => {
+          S.f.tanOpen = 1; const z = S.zc; S.q[TAN] += z; S.zc = 0; give(S, 'yusui');
+          addKarma(S, '你解开了稚川子的封印，拿走了他的东西。', 0);
+          return P('封印一解，石室里的灵气全涌了出去，整口寒潭都亮了。') + small('灵气回到了寒潭，潭底的地脉也通了。得到寒潭玉髓，筑基丹要用。') + eggNote(S, 'zhichuan');
+        } },
+        { text: '磕三个头，退出去', run: S => {
+          if (!S.f.tanRespect) addKarma(S, '你在稚川子的石室前磕了头，什么也没拿。', 1);
+          S.f.tanRespect = 1; return P('你退了出去，把石门掩上。') + small('想好了还可以再来。') + eggNote(S, 'zhichuan');
+        } },
+      ],
+    },
+    fudi: {
+      title: '寒潭',
+      body: () => P('寒潭水面上浮着一层青光，站在潭边都能觉出灵气往身上扑。'),
+      choices: () => [
+        { text: '把住处搬过来', run: S => {
+          S.home = [0, 5]; let t = '你把草庐里那点家当搬到潭边，搭了间新庐。';
+          if (S.form) { S.form = [0, 5]; S.shared = 0; t += '阵盘也挖出来，在潭边重新埋好了。'; }
+          if (hasCat(S)) t += `${catN(S)}在新家转了两圈，挑了块最暖和的石头趴下。`;
+          return P(t);
+        } },
+        { text: '先不搬', run: () => P('你记下了这地方。布了阵以后，想搬随时可以过来「结庐」。') },
+      ],
+    },
+    tupo: {
+      title: '心魔劫',
+      body: S => {
+        const ds = S.karma.filter(k => k.w < 0 && k.demon);
+        const v = ds.length ? ds.map(k => `<p class="demon">${esc(k.demon)}</p>`).join('')
+          : `<p class="demon calm">什么也没有。只有你住的地方，${hasCat(S) ? catN(S) + '在门口睡觉' : '外面在刮风'}。</p>`;
+        const past = `<p class="demon past">最后你看见一个穿青袍的人，跪在寒潭边上，把自己封进了石室。他抬起头，那张脸是你的。${S.f.tanOpen ? '那间石室，你进去过。' : ''}</p>`;
+        const t = tupoDice(S);
+        const parts = [`心性 ${S.ppl.you.心}`, `悟性 ${S.ppl.you.悟}`];
+        if (t.loc) parts.push(`住处灵气足 +${t.loc}`); if (t.cat) parts.push(`${catN(S)}在边上 +1`); if (t.good) parts.push('积了善缘 +1'); if (t.tries) parts.push(`上回没过，长了经验 +${t.tries}`);
+        return P('你吞下筑基丹，坐定。灵力撞开最后一道关的时候，眼前的屋子没了。') + v + past
+          + small(`骰子：${parts.join('，')}。要几成：基本 3 成，${t.bad ? `因果簿里有 ${t.bad} 笔亏心事，每满两笔多要一成${Math.floor(t.bad / 2) ? `，再加 ${Math.floor(t.bad / 2)}` : ''}` : '你没做过亏心事'}。`);
+      },
+      choices: S => {
+        const t = tupoDice(S);
+        return [{ text: '稳住', note: `掷 ${t.n} 颗骰，要 ${t.need} 成`, check: { n: t.n, need: t.need }, run: (S, r) => {
+          if (r.ok) { S.realm = '筑基'; S.ended = 'success'; S.endAt = Math.min(S.season, MAX_SEASON + 1); S.queue.length = 0; S.queue.push('ending_success'); return P('眼前一下子亮了。'); }
+          const lose = Math.round(S.xw * .3); S.xw -= lose; S.q[id(S.home[0], S.home[1])] += lose; S.tupoFails = (S.tupoFails || 0) + 1;
+          const left = MAX_SEASON - S.season + 1;
+          return P('你没稳住，一口血吐在衣襟上。睁开眼，药力已经散了。') + small(`修为 -${lose}。${left > 0 ? `离清退还有 ${left} 季。` : ''}`);
+        } }];
+      },
+    },
+    final_sangong: {
+      title: '散功台',
+      body: S => P('第六年冬天最后一天，轮到你了。', '散功台的青石被人踩得发亮。执法长老的手还没搭上来，你先看见了山顶那片光，像是在等着。'),
+      choices: S => {
+        const helper = S.f.bearAlly ? 'bear' : (S.f.catAwake && hasCat(S) ? 'cat' : null);
+        const n = S.ppl.you.体 + S.ppl.you.隐;
+        const out = [{ text: '认了', run: S => { S.ended = 'mortal'; S.endAt = MAX_SEASON + 1; const a = S.xw; S.xw = 0; S.q[ZONG] += a; S.queue.length = 0; S.queue.push('ending_mortal'); return ''; } }];
+        if (helper) out.push({ text: '逃', note: helper === 'bear' ? '熊罴在山门外等着' : `${catN(S)}在人堆里`, run: S => { S.ended = 'flee'; S.f.fleeHelper = helper; S.endAt = MAX_SEASON + 1; S.queue.length = 0; S.queue.push('ending_flee'); return ''; } });
+        else out.push({ text: '逃', note: `掷 ${n} 颗骰（体+隐），要 4 成`, check: { n, need: 4 }, run: (S, r) => {
+          S.endAt = MAX_SEASON + 1; S.queue.length = 0;
+          if (r.ok) { S.ended = 'flee'; S.queue.push('ending_flee'); return ''; }
+          S.ended = 'mortal'; S.f.caught = 1; const a = S.xw; S.xw = 0; S.q[ZONG] += a; S.queue.push('ending_mortal'); return P('你没跑出十步，就被按了回去。');
+        } });
+        return out;
+      },
+    },
+    // ---- 随机的事 ----
+    sanxiu: {
+      title: '路边的散修',
+      body: () => P('你从坊市回来，路边躺着个散修，腿上一道口子，血把裤管都浸透了。他看见你，想爬起来，没爬起来。'),
+      choices: S => [
+        { text: '给他一株凝露草止血', ok: has(S, 'ningcao'), why: '手里没有凝露草', run: S => { take(S, 'ningcao'); S.f.sanxiuSaved = S.season; addKarma(S, '你救了路边一个散修。', 1); return P('你把凝露草嚼碎了敷在他腿上，扶他到树底下靠着。他一直没说话，临走冲你点了点头。'); } },
+        { text: '绕过去', run: () => P('你绕了过去。走出很远回头看，他还躺在那儿。') },
+        { text: '搜他的身', run: S => { S.stones += 20; addKarma(S, '你搜了一个受伤散修的身。', -1, '那个散修躺在路边，睁着眼睛看你。'); return P('他的钱袋里有二十块灵石。他看着你拿走，没出声。') + small('灵石 +20。'); } },
+      ],
+    },
+    sanxiu_back: {
+      title: '还人情',
+      body: () => P('那个散修来了，腿已经好了。他把一个钱袋放在你门口的石头上，转身就走，名字也没留。'),
+      choices: () => [{ text: '收下', run: S => { S.f.sanxiuBack = 1; S.stones += 20; return small('灵石 +20。'); } }],
+    },
+    boar: {
+      title: '野猪精',
+      body: () => P('一头野猪精下山拱地，灵药谷被它拱烂了一大片。'),
+      choices: S => {
+        const n = S.ppl.you.体 + S.ppl.you.心;
+        return [
+          { text: '去赶它', note: `掷 ${n} 颗骰（体+心），要 2 成`, check: { n, need: 2 }, run: (S, r) => {
+            if (r.ok) { S.stones += 8; return P('你拿石头砸了它两下，它哼哼着跑了，跑的时候掉了半截獠牙。') + small('獠牙卖了 8 块灵石。'); }
+            const lose = hurtXw(S, 6); const hurt = S.q[YAO] * .3; S.q[YAO] -= hurt; S.R += hurt;
+            return P('它没怕你，反倒追了你半座山。药谷也没保住。') + small(`修为 -${lose}，灵药谷的灵气少了三成。`);
+          } },
+          { text: '由它去', run: S => { const hurt = S.q[YAO] * .3; S.q[YAO] -= hurt; S.R += hurt; return P('野猪精拱了三天才走。') + small('灵药谷的灵气少了三成，过一阵才缓得过来。'); } },
+        ];
+      },
+    },
+    trader: {
+      title: '外地药商',
+      body: S => P('坊市来了个外地药商，摊上摆着一朵紫芝和半截雷击木，都是炼筑基丹的药。') + small(`你手里有 ${S.stones} 块灵石。`),
+      choices: S => [
+        { text: '买紫芝', note: '25 块灵石', ok: S.stones >= 25 && !S.f.boughtZizhi, why: S.f.boughtZizhi ? '已经买了' : '灵石不够', stay: true, run: S => { S.stones -= 25; S.f.boughtZizhi = 1; give(S, 'zizhi'); return small('买到一朵紫芝。'); } },
+        { text: '买雷击木', note: '40 块灵石', ok: S.stones >= 40 && !S.f.boughtLeiji, why: S.f.boughtLeiji ? '已经买了' : '灵石不够', stay: true, run: S => { S.stones -= 40; S.f.boughtLeiji = 1; give(S, 'leiji'); return small('买到半截雷击木。'); } },
+        { text: '走了' },
+      ],
+    },
+    bully: {
+      title: '山门口',
+      body: () => P('山门口，一个内门弟子把你拦住：「新来的？懂不懂规矩？」他伸出一只手。'),
+      choices: S => {
+        const n = S.ppl.you.心;
+        return [
+          { text: '给他五块灵石', ok: S.stones >= 5, why: '灵石不够五块', run: S => { S.stones -= 5; return P('他掂了掂灵石，让开了路。'); } },
+          { text: '不给', note: `掷 ${n} 颗骰（心），要 1 成`, check: { n, need: 1 }, run: (S, r) => {
+            if (r.ok) return P('你站着没动。他盯了你一会儿，觉得没意思，走了。');
+            const lose = hurtXw(S, 8); return P('他一脚把你踹下了台阶。') + small(`修为 -${lose}。`);
+          } },
+        ];
+      },
+    },
+    meteor: {
+      title: '流星',
+      body: () => P('夜里一颗流星落进了山里，砸出一个坑，坑里的石头烫手。', '第二天，那一片的灵气浓了好多。'),
+      choices: () => [{ text: '去看看', run: S => {
+        const cand = []; for (let i = 0; i < W * H; i++) { const x = i % W, y = Math.floor(i / W); if (!rawLocAt(x, y) && S.ter[i] !== '水' && dist(S.home, [x, y]) <= 4 && dist(S.home, [x, y]) >= 1) cand.push(i); }
+        const i = cand.length ? cand[Math.floor(rng() * cand.length)] : TAN; const a = Math.min(80, S.R * .02); S.R -= a; S.q[i] += a;
+        return P(`坑在${dirName(S, i % W, Math.floor(i / W))}。`) + small('那一格的灵气浓了不少。要用上它，可以搬过去，或者在那附近布阵。');
+      } }],
+    },
+    catgift: {
+      title: S => `${S.names.cat}叼回来的`,
+      body: S => P(`${catN(S)}从外面回来，嘴里叼着几株草，放在你脚边，然后蹲着看你。`),
+      choices: () => [{ text: '摸摸它的头', run: S => { give(S, 'ningcao', 3); return small('三株凝露草，根上还带着土。'); } }],
+    },
+    beartea: {
+      title: '喝茶',
+      body: () => P('熊罴拎着一壶山茶来了，在你门口坐了一下午。两个人一句修炼的事也没聊。'),
+      choices: () => [{ text: '再倒一杯', run: S => { S.ppl.you.心 += 1; return small('心性 +1。'); } }],
+    },
+    contest: {
+      title: '外门小比',
+      body: () => P('外门两年一次小比，前几名有灵石拿。周执事在山门口喊人报名。'),
+      choices: S => {
+        const n = S.ppl.you.体 + S.ppl.you.悟;
+        return [
+          { text: '去比', note: `掷 ${n} 颗骰（体+悟），要 3 成`, check: { n, need: 3 }, run: (S, r) => r.ok ? (S.stones += 20, P('你连赢了三场，拿了个第四。') + small('灵石 +20。')) : P('第二轮就被人打下了台。') },
+          { text: '不去', run: () => P('你回去接着打坐了。') },
+        ];
+      },
+    },
+    shop: {
+      title: '坊市',
+      body: (S, c) => {
+        let t;
+        if (!S.f.shopSeen) t = P('坊市里吵吵嚷嚷，卖符的、卖丹的、卖阵盘的都有。', '新来了个摊子，幡子上写着「元婴速成，七七四十九天，包过」，围了一圈人。');
+        else if (c.who === 'cat') t = P(`${catN(S)}叼着钱袋进了坊市，摊主们都笑了。`);
+        else if (c.who === 'bear') t = P('熊罴往坊市门口一站，几个摊主自觉把价钱报低了。');
+        else if (c.who === 'banxia') t = P('半夏跟药摊的人都熟，砍价砍得比你狠。');
+        else t = P('坊市里吵吵嚷嚷的。');
+        return t + small(`灵石：${S.stones}。`);
+      },
+      choices: (S, c) => {
+        const out = []; const disc = c.who === 'bear' || c.who === 'banxia' ? 2 : 0;
+        const seen = S => { const e = eggNote(S, 'baoguo'); S.f.shopSeen = 1; return e; };
+        for (const iid of ['ningcao', 'qinghao', 'zizhi', 'juqidan']) {
+          const n = avail(S, iid, { noPills: true }); const it = ITEMS[iid];
+          if (n > 0) out.push({ text: `卖一份${it.name}`, note: `${it.sell} 块灵石，手里还有 ${n}`, stay: true, run: S => { take(S, iid); S.stones += it.sell; clampPills(S); return small(`卖了一份${it.name}。`) + seen(S); } });
+        }
+        if (!S.form && !has(S, 'zhenpan') && !S.dorm) out.push({ text: '买阵盘', note: `${15 - disc} 块灵石`, ok: S.stones >= 15 - disc, why: '灵石不够', stay: true, run: S => { S.stones -= 15 - disc; give(S, 'zhenpan'); return small('买到一个阵盘。') + seen(S); } });
+        out.push({ text: '买聚气丹', note: `${12 - disc} 块灵石`, ok: S.stones >= 12 - disc, why: '灵石不够', stay: true, run: S => { S.stones -= 12 - disc; give(S, 'juqidan'); return small('买到一颗聚气丹。') + seen(S); } });
+        out.push({ text: '买凝露草', note: '3 块灵石', ok: S.stones >= 3, why: '灵石不够', stay: true, run: S => { S.stones -= 3; give(S, 'ningcao'); return small('买到一株凝露草。') + seen(S); } });
+        out.push({ text: '走了', run: S => seen(S) });
+        return out;
+      },
+    },
+    ending_success: { title: '筑基', ending: 'success', body: () => '', choices: () => [] },
+    ending_mortal: { title: '散功', ending: 'mortal', body: () => '', choices: () => [] },
+    ending_flee: { title: '逃', ending: 'flee', body: () => '', choices: () => [] },
+  };
+
+  function headEvent(S) {
+    while (S.queue.length) {
+      const e = S.queue[0]; const eid = e.id || e; const E = EVENTS[eid];
+      if (!E || (E.skip && E.skip(S, e.ctx || {}))) { S.queue.shift(); continue; }
+      return { eid, E, ctx: e.ctx || {} };
+    }
+    return null;
+  }
+  const val = (f, S, c) => typeof f === 'function' ? f(S, c) : f;
+  function view(S) {
+    const h = headEvent(S); if (!h) return null;
+    const { eid, E, ctx } = h;
+    return {
+      id: eid, title: val(E.title, S, ctx), body: val(E.body, S, ctx), ending: E.ending || null,
+      input: E.input ? { label: E.input.label, def: E.input.def, max: E.input.max } : null,
+      choices: E.choices(S, ctx).map(c => ({ text: c.text, note: c.note || '', ok: c.ok !== false, why: c.why || '' })),
+    };
+  }
+  function choose(S, idx, input) {
+    const h = headEvent(S); if (!h) return null;
+    const c = h.E.choices(S, h.ctx)[idx]; if (!c || c.ok === false) return null;
+    const res = c.check ? check(c.check.n, c.check.need) : null;
+    if (!c.stay) S.queue.shift();
+    const text = c.run ? (c.run(S, res, h.ctx, input) || '') : '';
+    if (c.next) S.queue.unshift(c.next);
+    return { text, res, stay: !!c.stay };
+  }
+  function summary(S) {
+    const s = S.endAt || Math.min(S.season, MAX_SEASON + 1);
+    const d = 1 - S.q[WAI] / S.waiBase;
+    return {
+      years: Math.max(1, Math.ceil((s - 1) / 4)), age: ageOf(Math.min(s, MAX_SEASON)), realm: realmName(S), xw: Math.round(S.xw),
+      thin: d < .1 ? '薄了一点' : d < .25 ? '薄了一两成' : '薄了好几成',
+      karma: S.karma.map(k => ({ when: seasonName(k.s), text: k.text, w: k.w })),
+      eggs: Object.keys(EGGS).map(k => ({ k, found: S.eggs.includes(k), name: EGGS[k].name, text: EGGS[k].text })),
+      cat: hasCat(S) ? S.names.cat : null, catAwake: !!S.f.catAwake, bear: !!S.f.bearAlly, banxia: !!S.f.banxiaJoined,
+      knowSangong: !!S.f.knowSangong, caught: !!S.f.caught, fleeHelper: S.f.fleeHelper || null, tanOpen: !!S.f.tanOpen,
+    };
+  }
+
+  return {
+    VER, W, H, MAX_SEASON, XW_MAX, MAX_PILLS, DOMAIN, TER, LOCS, ITEMS, PEOPLE, ACTS, DEC, EGGS, HOWTO, RECIPES,
+    setRng: f => { rng = f; }, newState, endSeason, view, choose, actsAt, locAt, rawLocAt, place, unplace, unassign, clearPlan, slotReason,
+    avail, personIn, ready, pkey, decreeMet, layerOf, realmName, seasonName, ageOf, total, surface, held, inDomain, isWinter,
+    estimate, usableAt, cardStats, pname, esc, check, summary, diceHTML, setBrew, canBrew, setPills, objective, qiWord,
+    youCultivate, absorbAmount, fieldYield, dirName,
+  };
+})();
+
+// ================= 界面层 =================
+if (typeof document !== 'undefined') (() => {
+  const $ = s => document.querySelector(s);
+  const KEY = 'zaohua-caolu-v3';
+  const reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const JADE = css('--jade-rgb').split(',').map(Number);
+  const TCLS = { 山: 'shan', 林: 'lin', 谷: 'gu', 水: 'shui', 潭: 'tan', 平: 'ping', 宗: 'zong', 田: 'tian' };
+  const KTAG = { herb: '草', mat: '材', pill: '丹', tool: '器', brew: '汤' };
+  const esc = G.esc;
+  let S = null, sel = null, tile = [4, 1], shownQ = null, anim = 0;
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 存不了就算了 */ } }
+  function load() { try { const t = localStorage.getItem(KEY); if (!t) return null; const o = JSON.parse(t); return o && o.v === G.VER ? o : null; } catch (e) { return null; } }
+  function cnNum(n) { const C = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九']; const t = Math.floor(n / 10), o = n % 10; return (t > 1 ? C[t] : '') + (t ? '十' : '') + C[o]; }
+  function glyphOf(pid) { if (pid === 'cat') { const c = [...S.names.cat][0] || '猫'; return /[一-鿿]/.test(c) ? c : '猫'; } return G.PEOPLE[pid].glyph; }
+
+  // ---------- 灵气场 ----------
+  const mapBg = $('#mapBg'), mapFg = $('#mapFg'), cv = $('#field');
+  const off = document.createElement('canvas'); off.width = 9; off.height = 9; const octx = off.getContext('2d');
+  const alphaOf = q => Math.min(.95, Math.pow(Math.max(0, q) / 150, .65));
+  function drawField(qs) {
+    if (!qs) return;
+    const r = cv.getBoundingClientRect(); if (!r.width) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1); const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    const img = octx.createImageData(9, 9);
+    for (let i = 0; i < 81; i++) { img.data[i * 4] = JADE[0]; img.data[i * 4 + 1] = JADE[1]; img.data[i * 4 + 2] = JADE[2]; img.data[i * 4 + 3] = Math.round(alphaOf(qs[i]) * 255); }
+    octx.putImageData(img, 0, 0);
+    const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, w, h); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(off, 0, 0, 9, 9, 0, 0, w, h);
+  }
+  function animateField(from) {
+    const to = S.q.slice();
+    if (reduce || !from) { shownQ = to; drawField(shownQ); return; }
+    cancelAnimationFrame(anim); const t0 = performance.now(), dur = 1200;
+    const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); shownQ = from.map((v, i) => v + (to[i] - v) * e); drawField(shownQ); if (k < 1) anim = requestAnimationFrame(step); };
+    anim = requestAnimationFrame(step);
+  }
+
+  function buildMap() {
+    mapBg.innerHTML = ''; mapFg.innerHTML = '';
+    for (let i = 0; i < 81; i++) {
+      const b = document.createElement('div'); b.className = 'tb'; mapBg.appendChild(b);
+      const f = document.createElement('button'); f.type = 'button'; f.className = 'tf'; f.dataset.x = i % 9; f.dataset.y = Math.floor(i / 9); mapFg.appendChild(f);
+    }
+  }
+  function renderMap() {
+    const at = {};
+    for (const k in S.plans) { const p = S.plans[k]; const key = p.x + ',' + p.y; (at[key] = at[key] || []).push(...p.cards.filter(r => r && r[0] === 'p').map(r => r.slice(2))); }
+    const bgs = mapBg.children, bs = mapFg.children;
+    for (let i = 0; i < bs.length; i++) {
+      const x = i % 9, y = Math.floor(i / 9), b = bs[i]; const L = G.locAt(S, x, y); const t = S.ter[i];
+      bgs[i].className = 'tb t-' + TCLS[t];
+      const home = S.home[0] === x && S.home[1] === y; const isForm = S.form && S.form[0] === x && S.form[1] === y;
+      const inR = S.form && !isForm && Math.abs(x - S.form[0]) + Math.abs(y - S.form[1]) <= 2 && !(S.shared && x === 2 && y === 2);
+      const dom = !home && !G.rawLocAt(x, y) && G.inDomain(S, x, y);
+      b.className = 'tf' + (isForm ? ' zhen' : '') + (inR ? ' zr' : '') + (dom ? ' dom' : '') + (tile[0] === x && tile[1] === y ? ' sel' : '');
+      let h = L ? `<span class="lg">${L.glyph}</span>` : `<span class="tg${t === '田' ? ' tian' : ''}">${t === '平' ? '' : t}</span>`;
+      if (home) h += '<span class="hm">居</span>';
+      const ps = at[x + ',' + y]; if (ps && ps.length) h += `<span class="mk">${ps.map(pid => `<i>${esc(glyphOf(pid))}</i>`).join('')}</span>`;
+      b.innerHTML = h;
+      b.setAttribute('aria-label', `${L ? L.name : G.TER[t].name}，灵气${G.qiWord(S.q[i])}${home ? '，你住这儿' : ''}`);
+    }
+  }
+
+  // ---------- 顶栏 ----------
+  function renderTop() {
+    const s = Math.min(S.season, G.MAX_SEASON);
+    $('#when').innerHTML = `<b>${G.seasonName(s)}</b><small>第 ${s}/${G.MAX_SEASON} 季 · ${cnNum(G.ageOf(s))}岁</small>`;
+    const li = G.layerOf(S.xw), full = S.xw >= G.XW_MAX, zj = S.realm === '筑基';
+    const pct = zj || full ? 100 : li.prog / li.cap * 100;
+    $('#me').innerHTML = `<div class="realm"><b>${G.realmName(S)}</b><span class="pb"><i style="width:${pct.toFixed(1)}%"></i></span><small>${zj ? '筑基成功' : full ? '修满了，差一颗筑基丹' : `这一层 ${Math.floor(li.prog)} / ${li.cap}`}</small></div><div class="purse"><span>灵石 <b>${S.stones}</b></span></div>`;
+    $('#goal').innerHTML = `<b>眼下</b>${G.objective(S)}`;
+  }
+
+  // ---------- 地点与行动 ----------
+  function cardHTML(ref, mini) {
+    const [k, rid] = ref.split(':');
+    if (k === 'p') return `<span class="card k-p${mini ? ' mini' : ''}"><span class="tag">人</span><span class="cg">${esc(glyphOf(rid))}</span><span class="cn">${esc(G.pname(S, rid))}</span><span class="cs">${G.cardStats(S, rid)}</span></span>`;
+    const it = G.ITEMS[rid];
+    return `<span class="card k-${it.kind}${mini ? ' mini' : ''}"><span class="tag">${KTAG[it.kind]}</span><span class="cg">${it.glyph}</span><span class="cn">${it.name}</span></span>`;
+  }
+  function locDesc(L, home) {
+    if (L.id === 'lu') return S.dorm ? L.desc : home ? L.desc2 : L.desc3;
+    if (L.id === 'tan' && S.f.tanOpen) return L.desc2;
+    if (L.id === 'wai' && home) return '你在大通铺的铺位。二十几个人挤一间，灵气分到每个人身上都不多。';
+    return L.desc;
+  }
+  function pillStep() {
+    const have = S.inv.juqidan || 0;
+    if (!have && !S.pills) return '<p class="hint" style="margin:8px 0 0">手里没有聚气丹。</p>';
+    return `<div class="step" role="group" aria-label="每季吃几颗聚气丹"><span>吃聚气丹</span><button type="button" data-pill="-1" aria-label="少吃一颗"${S.pills <= 0 ? ' disabled' : ''}>−</button><b>${S.pills}</b><button type="button" data-pill="1" aria-label="多吃一颗"${S.pills >= G.MAX_PILLS || S.pills >= have ? ' disabled' : ''}>＋</button><span>颗（手里 ${have}，一季最多 ${G.MAX_PILLS}）</span></div>`;
+  }
+  function brewBox(k) {
+    const b = S.brew[k]; const p = S.plans[k];
+    let h = '<div class="recipes" role="radiogroup" aria-label="丹方">';
+    for (const r of Object.keys(G.RECIPES)) {
+      if (!S.recipes[r]) continue;
+      const R = G.RECIPES[r]; const can = G.canBrew(S, k, r); const on = b && b.r === r;
+      h += `<button type="button" class="rcp${on ? ' on' : ''}" data-recipe="${r}" data-k="${k}" aria-pressed="${on}"><b>${R.name}</b><em class="${can ? '' : 'lack'}">${can ? `够做 ${can} 份` : '药不够'}</em><small>${R.note}</small></button>`;
+    }
+    h += '</div>';
+    if (b && p) {
+      const R = G.RECIPES[b.r]; const max = Math.max(1, G.canBrew(S, k, b.r));
+      if (R.max > 1) h += `<div class="step" role="group" aria-label="炼几份"><span>炼</span><button type="button" data-bq="-1" data-k="${k}"${b.n <= 1 ? ' disabled' : ''}>−</button><b>${b.n}</b><button type="button" data-bq="1" data-k="${k}"${b.n >= max ? ' disabled' : ''}>＋</button><span>份</span></div>`;
+      if (!G.ready(S, k)) h += `<p class="est warn">${R.maker && p.cards[0] !== 'p:' + R.maker ? '筑基丹要灵火，丹师得是你自己。' : '药不够，或者还没放丹师。'}</p>`;
+    } else if (p) h += '<p class="hint" style="margin-top:8px">点一张丹方。</p>';
+    return h;
+  }
+  function actBox(a, x, y) {
+    const A = G.ACTS[a], k = G.pkey(a, x, y), p = S.plans[k];
+    const slots = A.slots.map((sd, i) => {
+      const ref = p && p.cards[i]; const ok = sel && !ref && !G.slotReason(S, k, i, sel);
+      return `<button type="button" class="slot${ref ? ' filled' : ''}${sd.opt ? ' opt' : ''}${ok ? ' ok' : ''}" data-k="${k}" data-i="${i}" aria-label="${sd.label}${sd.opt ? '（可选）' : ''}${ref ? '，已放牌，点一下取回' : ''}">${ref ? cardHTML(ref, true) : `<span>${sd.label}${sd.opt ? '<br><small>可选</small>' : ''}</span>`}</button>`;
+    }).join('');
+    const est = G.estimate(S, k); const rd = p && G.ready(S, k);
+    return `<section class="act"><header><h3>${A.name}</h3>${rd ? '<span class="chip">已安排</span>' : ''}</header><p class="hint">${A.hint}</p><div class="slots">${slots}</div>${A.pills ? pillStep() : ''}${A.brew ? brewBox(k) : ''}${est ? `<p class="est">${est}</p>` : ''}</section>`;
+  }
+  function renderLoc() {
+    const [x, y] = tile, i = y * 9 + x, L = G.locAt(S, x, y), t = S.ter[i], ter = G.TER[t], home = S.home[0] === x && S.home[1] === y;
+    const name = L ? L.name : ter.name; const glyph = L ? L.glyph : (t === '平' ? '野' : t);
+    let h = `<div class="lochead"><span class="lgbig">${glyph}</span><div><h2>${name}${home ? '<small>你住这儿</small>' : ''}</h2><div class="meta"><span>${ter.name}</span><span>灵气<b>${G.qiWord(S.q[i])}</b></span><span>${ter.note}</span></div></div></div>`;
+    if (L) h += `<p class="desc">${locDesc(L, home)}</p>`;
+    else if (!home) h += `<p class="desc">${G.inDomain(S, x, y) ? `${G.dirName(S, x, y)}，在你能动土的范围里。` : (S.form && !S.dorm ? '离你的住处太远，动不了土。' : '一片山野。')}${t === '田' ? ` 这块灵田每季大约长 ${G.fieldYield(S.q[i])} 株凝露草。` : ''}</p>`;
+    const acts = G.actsAt(S, x, y);
+    if (!acts.length) h += `<p class="empty">${L ? '眼下这里没什么可做的。' : '这里没什么可做的。'}</p>`;
+    for (const a of acts) h += actBox(a, x, y);
+    $('#loc').innerHTML = h;
+  }
+  function renderPlans() {
+    const ks = Object.keys(S.plans);
+    let h = '<h3 class="ph">这一季的安排</h3>';
+    if (!ks.length) h += '<p class="empty">还没派人出去。你自己没事做的话，这一季就闲过去了。</p>';
+    else h += '<ul class="plist">' + ks.map(k => {
+      const p = S.plans[k], A = G.ACTS[p.act], L = G.locAt(S, p.x, p.y), home = S.home[0] === p.x && S.home[1] === p.y;
+      const where = home ? (S.dorm ? '大通铺' : '住处') : (L ? L.name : G.dirName(S, p.x, p.y));
+      let what = p.cards.filter(Boolean).map(r => r[0] === 'p' ? esc(G.pname(S, r.slice(2))) : G.ITEMS[r.slice(2)].name).join('、');
+      if (A.brew && S.brew[k]) what += ` · ${G.RECIPES[S.brew[k].r].name}×${S.brew[k].n}`;
+      if (A.pills && S.pills) what += ` · 吃 ${S.pills} 颗丹`;
+      const ok = G.ready(S, k);
+      return `<li class="${ok ? '' : 'warn'}"><button type="button" class="pgo" data-x="${p.x}" data-y="${p.y}">${where}·${A.name}</button><span>${what}${ok ? '' : '（还缺）'}</span><button type="button" class="px" data-k="${k}" aria-label="取消这项安排">×</button></li>`;
+    }).join('') + '</ul>';
+    const ds = S.decrees.filter(x => x.st === 'on');
+    h += '<h3 class="ph">宗门令</h3>';
+    h += ds.length ? ds.map(x => {
+      const d = G.DEC[x.id], left = d.due - S.season + 1, met = G.decreeMet(S, d);
+      return `<div class="decree${met ? ' met' : ''}"><b>${d.title}</b><span>${d.text}</span><small>还剩 ${left} 季，赏 ${d.reward} 块灵石${met ? ' · 够了，季末自动交' : ''}</small></div>`;
+    }).join('') : '<p class="empty">眼下没有要交的令。</p>';
+    $('#plans').innerHTML = h;
+  }
+
+  // ---------- 手牌 ----------
+  function renderHand() {
+    let h = '';
+    for (const pid of S.team) {
+      const ref = 'p:' + pid, at = G.personIn(S, pid), away = pid === 'banxia' && G.isWinter(S);
+      const tag = away ? '回村过冬' : at ? G.ACTS[at.k.split('@')[0]].name : '';
+      h += `<button type="button" class="card k-p${sel === ref ? ' sel' : ''}${at || away ? ' busy' : ''}" data-ref="${ref}" aria-pressed="${sel === ref}"><span class="tag">人</span><span class="cg">${esc(glyphOf(pid))}</span><span class="cn">${esc(G.pname(S, pid))}</span><span class="cs">${G.cardStats(S, pid)}</span>${tag ? `<span class="bz">${tag}</span>` : ''}</button>`;
+    }
+    for (const iid of Object.keys(G.ITEMS)) {
+      const n = S.inv[iid] || 0; if (!n) continue;
+      const a = G.avail(S, iid), it = G.ITEMS[iid], ref = 'i:' + iid;
+      h += `<button type="button" class="card k-${it.kind}${sel === ref ? ' sel' : ''}${a < 1 ? ' none' : ''}" data-ref="${ref}" aria-pressed="${sel === ref}"><span class="tag">${KTAG[it.kind]}</span><span class="cc">×${Math.max(0, a)}${a < n ? '/' + n : ''}</span><span class="cg">${it.glyph}</span><span class="cn">${it.name}</span></button>`;
+    }
+    $('#hand').innerHTML = h;
+    renderInfo();
+  }
+  function renderInfo() {
+    const el = $('#info');
+    if (!sel) { el.innerHTML = '点一张牌，看看能派它去哪儿。派出去的人，再点一下就叫回来。'; return; }
+    const [k, rid] = sel.split(':');
+    let t;
+    if (k === 'p') { const st = S.ppl[rid]; t = `<b>${esc(G.pname(S, rid))}</b>${Object.entries(st).map(([a, v]) => a + v).join(' ')} · ${G.PEOPLE[rid].desc}`; }
+    else { const it = G.ITEMS[rid]; t = `<b>${it.name}</b>${it.desc}`; }
+    const u = G.usableAt(S, sel);
+    if (u.length) t += ` <span class="use">能去：${u.slice(0, 6).join('、')}${u.length > 6 ? '等' : ''}</span>`;
+    el.innerHTML = t;
+  }
+  function renderAll() { renderTop(); renderMap(); renderLoc(); renderPlans(); renderHand(); }
+
+  // ---------- 弹窗 ----------
+  const modal = $('#modal'), sheet = $('#sheet');
+  function openModal(html, wide) {
+    sheet.className = 'sheet' + (wide ? ' wide' : ''); sheet.innerHTML = html; modal.hidden = false; sheet.scrollTop = 0;
+    const f = sheet.querySelector('input, .choice:not(:disabled)'); if (f) f.focus({ preventScroll: true });
+  }
+  function closeModal() { modal.hidden = true; sheet.innerHTML = ''; }
+  function rollDice() {
+    if (reduce) return;
+    const ds = [...sheet.querySelectorAll('.dice .d')]; if (!ds.length) return;
+    const fin = ds.map(d => d.textContent), oks = ds.map(d => d.classList.contains('ok'));
+    const drs = [...sheet.querySelectorAll('.dice .dr')]; drs.forEach(d => { d.style.visibility = 'hidden'; });
+    ds.forEach(d => { d.classList.remove('ok'); d.classList.add('rolling'); });
+    let n = 0;
+    const tick = () => {
+      n++;
+      if (n < 9) { ds.forEach(d => { d.textContent = 1 + Math.floor(Math.random() * 6); }); setTimeout(tick, 55); return; }
+      ds.forEach((d, i) => { d.textContent = fin[i]; d.classList.remove('rolling'); if (oks[i]) d.classList.add('ok'); });
+      drs.forEach(d => { d.style.visibility = ''; });
+    };
+    tick();
+  }
+  function showEvent(flash) {
+    const v = G.view(S);
+    if (!v) { closeModal(); renderAll(); return; }
+    if (v.ending) { showEnding(v.ending); return; }
+    let h = flash ? `<div class="result flash">${flash}</div>` : '';
+    h += `<h2 class="et" id="et">${v.title}</h2><div class="eb">${v.body}</div>`;
+    if (v.input) h += `<label class="inp" for="evInput"><span>${v.input.label}</span><input id="evInput" maxlength="${v.input.max}" value="${esc(v.input.def)}" autocomplete="off"></label>`;
+    h += '<div class="choices">' + v.choices.map((c, i) => `<button type="button" class="choice" data-c="${i}"${c.ok ? '' : ' disabled'}><span>${c.text}</span>${c.ok ? (c.note ? `<small>${c.note}</small>` : '') : (c.why ? `<small>${c.why}</small>` : '')}</button>`).join('') + '</div>';
+    openModal(h); rollDice();
+  }
+  function onChoice(i) {
+    const inp = $('#evInput'); const from = (shownQ || S.q).slice();
+    const r = G.choose(S, i, inp ? inp.value : null);
+    save(); renderAll(); animateField(from);
+    if (!r) { showEvent(); return; }
+    const body = (r.res ? G.diceHTML(r.res, true) : '') + r.text;
+    if (r.stay) { showEvent(body); return; }
+    if (!body) { showEvent(); return; }
+    openModal(`<div class="result">${body}</div><div class="choices"><button type="button" class="choice go" data-go="1"><span>接着来</span></button></div>`);
+    rollDice();
+  }
+  function karmaList(list) {
+    if (!list.length) return '<p class="empty">还是空的。</p>';
+    return '<ul class="karma">' + list.map(k => `<li class="${k.w > 0 ? 'good' : k.w < 0 ? 'bad' : ''}"><span class="kw">${k.w > 0 ? '+' + k.w : k.w < 0 ? k.w : '·'}</span><span>${esc(k.text)}</span><small>${k.when}</small></li>`).join('') + '</ul>';
+  }
+  function eggList(eggs) {
+    return '<ul class="eggs">' + eggs.map(e => e.found ? `<li><b>${e.name}</b><span>${e.text}</span></li>` : '<li class="locked"><b>？？？</b><span>还没碰到。</span></li>').join('') + '</ul>';
+  }
+  const closeBtn = '<div class="choices"><button type="button" class="choice" data-close="1"><span>合上</span></button></div>';
+  const P = (...xs) => xs.filter(Boolean).map(x => `<p>${x}</p>`).join('');
+
+  function showEnding(kind) {
+    const sm = G.summary(S); const cat = sm.cat ? esc(sm.cat) : '';
+    let h = '';
+    if (kind === 'success') {
+      h += '<div class="reveal"><canvas id="bigmap" width="1080" height="1080" aria-label="筑基后看到的云栖山"></canvas></div>';
+      h += `<h2 class="et big" id="et">筑基</h2><div class="eb">` + P('雷云散的时候，你耳朵里嗡的一声，像有扇门开了。闭着眼，你也能「看见」整座云栖山。',
+        '你看见了灵气。它们从每一条山沟、每一片林子里渗出来，细得像线，全都往山顶流，流进护山大阵里去。山门外的散功台上，还留着一圈没散尽的白光。',
+        sm.knowSangong ? '孙老说的是真的。' : '你想起老韩吐出去的那口白气。',
+        sm.catAwake ? `${cat}跳上你的膝盖。「三百年前你没做完的事，」它说，「这回接着做吧。」` : (cat ? `${cat}在门口晒太阳，尾巴一甩一甩，不知道在想什么。` : '')) + '</div>';
+      h += '<div class="verb"><span class="vg">御</span><div><p><b>筑基以后能做的：御</b></p><p>御物，一次能搬动一整片地。御剑，一天能走几百里，地图跟着变大。</p><p class="sm">下一卷《金丹·移》：查清山顶那座阵到底在养着谁。Demo 到这里结束。</p></div></div>';
+    } else if (kind === 'mortal') {
+      h += `<h2 class="et big" id="et">散功</h2><div class="eb">` + P(sm.caught ? '他们把你按回了散功台。' : '',
+        '那口气从你嘴里出去，打着旋往山顶飘走了。你从台上下来，腿是软的。六年的修为，一点没剩。',
+        sm.banxia ? '半夏在山门外等你。她什么也没问，接过你的包袱：「回村吧，药铺正缺个人手。」' : '你一个人下了山。',
+        cat ? `${cat}跟在后面，走几步就回头看一眼山顶。` : '') + '<p class="sm">你成了凡人。山顶那片光，又亮了一点。前世今生的事，下一版再说。</p></div>';
+    } else {
+      const lead = sm.fleeHelper === 'bear' ? '执法长老的手还没落下来，山门那边轰的一声，熊罴把门撞开了。' : sm.fleeHelper === 'cat' ? `执法长老的手还没落下来，${cat}从人堆里窜出来，一爪子挠在他手背上。` : '执法长老的手还没落下来，你一脚踹翻了香炉，翻下散功台就跑。';
+      h += `<h2 class="et big" id="et">逃</h2><div class="eb">` + P(lead, '你往林子里跑，身后有人喊抓人。你没回头。你那口气，还在你自己身上。') + '<p class="sm">从今天起你是散修，也是云栖宗要抓的人。下一版接着写。</p></div>';
+    }
+    h += `<div class="sum"><div><h3>这一世</h3><p>${sm.realm} · 修为 ${sm.xw} · ${cnNum(sm.age)}岁</p><p class="sm">这${cnNum(sm.years)}年，宗门山顶那片光越来越亮，外门那一带的灵气${sm.thin}。</p></div>`;
+    h += `<div><h3>因果簿</h3>${karmaList(sm.karma)}</div><div><h3>彩蛋 ${sm.eggs.filter(e => e.found).length}/${sm.eggs.length}</h3>${eggList(sm.eggs)}</div></div>`;
+    h += '<div class="choices"><button type="button" class="choice go" data-restart="1"><span>再来一世</span></button></div>';
+    openModal(h, true);
+    if (kind === 'success') drawBigMap();
+  }
+  function drawBigMap() {
+    const c = $('#bigmap'); if (!c) return;
+    const g = c.getContext('2d'), N = 27, cs = c.width / N;
+    const tcol = {}; for (const t in TCLS) tcol[t] = css('--t-' + TCLS[t]);
+    const gold = css('--gold'), ink3 = css('--ink-3');
+    const rnd = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+    const noise = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf); const a = rnd(xi, yi), b = rnd(xi + 1, yi), d = rnd(xi, yi + 1), e = rnd(xi + 1, yi + 1); return a + (b - a) * u + (d - a) * v + (a - b - d + e) * u * v; };
+    const qs = [], ts = [];
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      if (x >= 9 && x < 18 && y >= 9 && y < 18) { const j = (y - 9) * 9 + (x - 9); ts.push(S.ter[j]); qs.push(S.q[j]); continue; }
+      const hh = .6 * noise(x / 5, y / 5) + .4 * noise(x / 2.3 + 9, y / 2.3 + 4);
+      ts.push(hh > .63 ? '山' : hh > .5 ? '林' : hh > .42 ? '平' : '水');
+      qs.push(Math.max(0, hh - .3) * 240 * noise(x / 3 + 20, y / 3 + 7));
+    }
+    for (let i = 0; i < N * N; i++) { g.fillStyle = tcol[ts[i]]; g.fillRect((i % N) * cs, Math.floor(i / N) * cs, Math.ceil(cs), Math.ceil(cs)); }
+    const o = document.createElement('canvas'); o.width = N; o.height = N; const oc = o.getContext('2d'); const img = oc.createImageData(N, N);
+    for (let i = 0; i < N * N; i++) { img.data[i * 4] = JADE[0]; img.data[i * 4 + 1] = JADE[1]; img.data[i * 4 + 2] = JADE[2]; img.data[i * 4 + 3] = Math.round(alphaOf(qs[i]) * 255); }
+    oc.putImageData(img, 0, 0);
+    g.save(); g.globalCompositeOperation = 'screen'; g.imageSmoothingEnabled = true; g.drawImage(o, 0, 0, N, N, 0, 0, c.width, c.height); g.restore();
+    g.font = `${Math.round(cs * .8)}px ${css('--f-brush')}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = gold; for (const L of G.LOCS) g.fillText(L.glyph, (L.x + 9.5) * cs, (L.y + 9.5) * cs);
+    g.fillStyle = ink3; for (const [x, y] of [[3, 4], [22, 5], [5, 21], [23, 22], [13, 2]]) g.fillText('？', (x + .5) * cs, (y + .5) * cs);
+    g.strokeStyle = gold; g.lineWidth = 3; g.setLineDash([10, 8]); g.strokeRect(9 * cs + 2, 9 * cs + 2, 9 * cs - 4, 9 * cs - 4);
+  }
+
+  // ---------- 交互 ----------
+  let toastT = 0;
+  function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2600); }
+
+  mapFg.addEventListener('click', e => {
+    const b = e.target.closest('.tf'); if (!b) return;
+    tile = [+b.dataset.x, +b.dataset.y]; renderMap(); renderLoc();
+    const top = $('#loc').getBoundingClientRect().top; if (top > innerHeight - 200) $('#loc').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  });
+  $('#loc').addEventListener('click', e => {
+    const pill = e.target.closest('[data-pill]');
+    if (pill) { G.setPills(S, S.pills + (+pill.dataset.pill)); save(); renderAll(); return; }
+    const rc = e.target.closest('[data-recipe]');
+    if (rc) { if (!S.plans[rc.dataset.k]) { toast('先把丹师放进格子里。'); return; } G.setBrew(S, rc.dataset.k, rc.dataset.recipe, 1); save(); renderAll(); return; }
+    const bq = e.target.closest('[data-bq]');
+    if (bq) { const b = S.brew[bq.dataset.k]; if (b) { G.setBrew(S, bq.dataset.k, b.r, b.n + (+bq.dataset.bq)); save(); renderAll(); } return; }
+    const s = e.target.closest('.slot'); if (!s) return;
+    const k = s.dataset.k, i = +s.dataset.i;
+    if (sel) { const why = G.place(S, k, i, sel); if (why) { toast(why); return; } sel = null; save(); renderAll(); return; }
+    const p = S.plans[k];
+    if (p && p.cards[i]) { G.unplace(S, k, i); save(); renderAll(); return; }
+    toast('先在下面点一张牌，再点这个格子。');
+  });
+  $('#plans').addEventListener('click', e => {
+    const x = e.target.closest('.px'); if (x) { G.clearPlan(S, x.dataset.k); save(); renderAll(); return; }
+    const g = e.target.closest('.pgo'); if (g) { tile = [+g.dataset.x, +g.dataset.y]; renderMap(); renderLoc(); }
+  });
+  const hand = $('#hand');
+  let drag = null, justDragged = false;
+  hand.addEventListener('click', e => {
+    if (justDragged) return;
+    const c = e.target.closest('.card[data-ref]'); if (!c) return;
+    const ref = c.dataset.ref;
+    if (ref.startsWith('p:')) {
+      const pid = ref.slice(2);
+      if (pid === 'banxia' && G.isWinter(S)) { toast('冬天半夏回村陪阿蒲过年了。'); return; }
+      if (G.personIn(S, pid)) { G.unassign(S, pid); sel = null; save(); renderAll(); toast(`把${G.pname(S, pid)}叫回来了。`); return; }
+    }
+    sel = sel === ref ? null : ref; renderHand(); renderLoc();
+  });
+  hand.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    const c = e.target.closest('.card[data-ref]'); if (!c) return;
+    drag = { ref: c.dataset.ref, x: e.clientX, y: e.clientY, on: false, ghost: null };
+  });
+  window.addEventListener('pointermove', e => {
+    if (!drag) return;
+    if (!drag.on) {
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+      drag.on = true; sel = drag.ref; renderHand(); renderLoc();
+      const gh = document.createElement('div'); gh.className = 'ghostcard'; gh.innerHTML = cardHTML(drag.ref, false); document.body.appendChild(gh); drag.ghost = gh;
+      document.body.classList.add('dragging');
+    }
+    drag.ghost.style.transform = `translate(${e.clientX - 37}px,${e.clientY - 50}px) rotate(-4deg)`;
+    document.querySelectorAll('.slot.hover').forEach(s => s.classList.remove('hover'));
+    const over = document.elementFromPoint(e.clientX, e.clientY); const s = over && over.closest('.slot'); if (s) s.classList.add('hover');
+  });
+  window.addEventListener('pointerup', e => {
+    if (!drag) return; const d = drag; drag = null;
+    if (!d.on) return;
+    justDragged = true; setTimeout(() => { justDragged = false; }, 0);
+    d.ghost.remove(); document.body.classList.remove('dragging');
+    const over = document.elementFromPoint(e.clientX, e.clientY); const s = over && over.closest('.slot');
+    if (s) { const why = G.place(S, s.dataset.k, +s.dataset.i, d.ref); if (why) toast(why); else { sel = null; save(); } }
+    renderAll();
+  });
+  $('#btnEnd').addEventListener('click', () => {
+    if (S.queue.length) { showEvent(); return; }
+    const from = (shownQ || S.q).slice();
+    if (!G.endSeason(S)) return;
+    sel = null; save(); renderAll(); animateField(from); showEvent();
+  });
+  sheet.addEventListener('click', e => {
+    const c = e.target.closest('.choice'); if (!c || c.disabled) return;
+    if (c.dataset.c !== undefined) { onChoice(+c.dataset.c); return; }
+    if (c.dataset.go) { showEvent(); return; }
+    if (c.dataset.restart) { restart(); return; }
+    if (c.dataset.close) { if (S.queue.length) showEvent(); else closeModal(); }
+  });
+  sheet.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'evInput') { e.preventDefault(); const b = sheet.querySelector('.choice[data-c="0"]'); if (b) b.click(); } });
+  $('#btnHelp').addEventListener('click', () => openModal(`<h2 class="et" id="et">怎么玩</h2><div class="eb">${G.HOWTO}</div>${closeBtn}`));
+  $('#btnKarma').addEventListener('click', () => openModal(`<h2 class="et" id="et">因果簿</h2><div class="eb"><p class="sm">你做过的事都记在这儿。冲击筑基的时候，亏心的那几笔会变成心魔。</p>${karmaList(G.summary(S).karma)}</div>${closeBtn}`));
+  $('#btnEggs').addEventListener('click', () => { const eg = G.summary(S).eggs; openModal(`<h2 class="et" id="et">彩蛋 ${eg.filter(x => x.found).length}/${eg.length}</h2><div class="eb">${eggList(eg)}</div>${closeBtn}`); });
+  $('#btnRestart').addEventListener('click', () => openModal(`<h2 class="et" id="et">重开一世</h2><div class="eb"><p>这一世的修为、因果、家当和彩蛋都会清空。</p></div><div class="choices"><button type="button" class="choice danger" data-restart="1"><span>重开</span></button><button type="button" class="choice" data-close="1"><span>算了</span></button></div>`));
+  function restart() { S = G.newState(); sel = null; tile = S.home.slice(); shownQ = S.q.slice(); save(); renderAll(); drawField(shownQ); showEvent(); }
+
+  if (window.ResizeObserver) new ResizeObserver(() => drawField(shownQ)).observe(cv); else window.addEventListener('resize', () => drawField(shownQ));
+
+  function start(data) {
+    S = data && data.S && data.S.v === G.VER ? data.S : (load() || G.newState());
+    tile = S.home.slice(); shownQ = S.q.slice();
+    buildMap(); renderAll(); drawField(shownQ);
+    if (S.queue.length) showEvent();
+  }
+  try { if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({ S })); } catch (e) { /* 没有热更新钩子就算了 */ }
+  const hot = window.claude && window.claude.hot;
+  if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+})();
+</script>
+
+</body>
+</html>
