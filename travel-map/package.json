@@ -7,7 +7,8 @@
     "dev": "vite --host 127.0.0.1 --port 4175",
     "build": "vite build --base ./",
     "preview": "vite preview --host 127.0.0.1 --port 4176",
-    "check": "node scripts/check-data.mjs"
+    "check": "node scripts/check-data.mjs",
+    "publish": "npm run check && vite build --base ./ --outDir ../map --emptyOutDir"
   },
   "dependencies": {
     "d3-geo": "3.1.1",
