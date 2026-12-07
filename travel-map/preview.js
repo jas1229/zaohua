@@ -12,6 +12,7 @@ import projectLayout from './home-layout.json';
 import { createShuttle } from './ufo-replay.js';
 import './bubble-photos.css';
 import { mountHome } from './home.js';
+import { mountAddPlace } from './add-place.js';
 import landSource from './data/ne_110m_land.geojson?raw';
 import coastSource from './data/ne_110m_coastline.geojson?raw';
 import lakesSource from './data/ne_110m_lakes.geojson?raw';
@@ -283,6 +284,49 @@ function project(location) {
   return [x, y, t*t*(3-2*t)];
 }
 
+// Screen point → [longitude, latitude], or null off the globe. The paper relief
+// scales each point radially, so solve for it with a few fixed-point steps.
+function locate(clientX, clientY) {
+  const box = canvas.getBoundingClientRect();
+  const cx = width / 2 + view.panX, cy = centerY + view.panY;
+  const dx = clientX - box.left - cx, dy = clientY - box.top - cy;
+  const distance = Math.hypot(dx, dy);
+  if (!distance) return globe.invert([0, 0]);
+  syncProjection();
+  let scale = 1;
+  for (let step = 0; step < 12; step++) {
+    const u = dx / (radius * scale), v = dy / (radius * scale);
+    if (u * u + v * v >= 1) return null;
+    const [px, py] = paperPoint(u, v);
+    scale = Math.hypot(px - cx, py - cy) / (radius * Math.hypot(u, v));
+  }
+  const u = dx / (radius * scale), v = dy / (radius * scale);
+  return u * u + v * v < 1 ? globe.invert([u, v]) : null;
+}
+
+let pickedPin = null;
+function paintPin() {
+  const pin = pickedPin && project(pickedPin);
+  if (!pin) return;
+  const [x, y, alpha] = pin;
+  screen.save();
+  screen.globalAlpha = alpha;
+  screen.fillStyle = '#da6553';
+  screen.strokeStyle = '#fffefa';
+  screen.lineWidth = 2;
+  screen.beginPath();
+  screen.moveTo(x, y);
+  screen.bezierCurveTo(x - 9, y - 13, x - 8, y - 24, x, y - 24);
+  screen.bezierCurveTo(x + 8, y - 24, x + 9, y - 13, x, y);
+  screen.fill();
+  screen.stroke();
+  screen.fillStyle = '#fffefa';
+  screen.beginPath();
+  screen.arc(x, y - 16, 3.2, 0, 2 * Math.PI);
+  screen.fill();
+  screen.restore();
+}
+
 function draw() {
   width = container.clientWidth;
   height = container.clientHeight;
@@ -370,6 +414,7 @@ function paintReplay() {
   if(!flight?.flying)shuttle.paintShip(screen,flight);
   homepage.paintStops(screen,project,screenScale,style.bubbleEdgeInk,scenes.flatMap(scene => scene.boxes),weights,wishOpacity,layout,flight);
   if(flight?.flying)shuttle.paintShip(screen,flight);
+  paintPin();
   return lifting;
 }
 
@@ -379,6 +424,8 @@ if(!editing)mountMapHud(timeline);
 const replayAlbum = editing ? null : createReplayAlbum(style,timeline);
 const homepage = mountHome(canvas, view, home, draw, () => radius, () => centerY, shuttle, paintReplay, editing,replayAlbum,syncProjection);
 const scenes = stickerStations.map(station => createStickers(project, homepage.redraw, station));
+if (!editing) mountAddPlace({ container, homepage, locate,
+  setPin(location) { pickedPin = location; homepage.redraw(); } });
 const styleKey = 'open-friendship-globe.applied-style:' + import.meta.env.BASE_URL;
 const appliedKey = 'open-friendship-globe.applied:' + import.meta.env.BASE_URL;
 

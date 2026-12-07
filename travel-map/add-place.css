@@ -1,0 +1,58 @@
+#map-add {
+  position: absolute; z-index: 2; left: max(12px,env(safe-area-inset-left)); bottom: max(8px,env(safe-area-inset-bottom));
+  padding: 5px 10px; border: 1px solid #aaa797; border-radius: 12px; background: var(--map-paper);
+  color: inherit; font: inherit; font-size: 12px; cursor: pointer;
+}
+#map-add[hidden] { display: none }
+
+.ap-pickbar {
+  position: absolute; z-index: 3; top: max(12px,env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 10px; width: max-content; max-width: calc(100% - 24px);
+  padding: 7px 8px 7px 14px; border-radius: 14px; background: #35362c; color: white; font-size: 13px;
+}
+.ap-pickbar[hidden] { display: none }
+.ap-pickbar button {
+  flex: none; padding: 3px 10px; border: 1px solid #fffefa88; border-radius: 10px;
+  background: transparent; color: inherit; font: inherit; cursor: pointer;
+}
+
+dialog.add-place {
+  width: min(360px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: 18px 18px 14px;
+  border: 1px solid #aaa797; border-radius: 16px; background: var(--map-paper); color: #35362c;
+  font: inherit; font-size: 14px; box-shadow: 0 10px 40px #35362c30;
+}
+dialog.add-place::backdrop { background: #35362c33 }
+.add-place form { display: grid; gap: 12px }
+.add-place h2 { margin: 0; font-size: 17px; font-weight: 500 }
+.add-place h3 { margin: 4px 0 6px; font-size: 13px; font-weight: 500 }
+.add-place [hidden] { display: none }
+.add-place label { display: grid; gap: 4px; font-size: 12px; color: #6b6a5c }
+.add-place input:not([type=radio]), .add-place select {
+  width: 100%; padding: 7px 9px; border: 1px solid #c9c6b5; border-radius: 9px;
+  background: white; color: #35362c; font: inherit; font-size: 14px;
+}
+.add-place input:focus-visible, .add-place select:focus-visible, .add-place button:focus-visible { outline: 2px solid #da6553; outline-offset: 1px }
+.ap-kind { display: flex; gap: 6px }
+.ap-kind label {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 0; padding: 6px;
+  border: 1px solid #c9c6b5; border-radius: 10px; color: #35362c; font-size: 13px; cursor: pointer;
+}
+.ap-kind label:has(:checked) { border-color: #35362c; background: #35362c; color: white }
+.ap-kind input { position: absolute; opacity: 0; pointer-events: none }
+.ap-new { display: grid; gap: 10px }
+.ap-coords, .ap-when { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+.add-place button { font: inherit; cursor: pointer }
+.ap-pick {
+  padding: 7px; border: 1px dashed #8d8b7b; border-radius: 10px; background: transparent; color: #35362c; font-size: 13px;
+}
+.ap-note { margin: 0; font-size: 12px; line-height: 1.5; color: #6b6a5c }
+.ap-error { color: #b4422f; font-size: 13px }
+.ap-error:empty { display: none }
+.ap-actions { display: flex; justify-content: flex-end; gap: 8px }
+.ap-actions button { padding: 7px 16px; border: 1px solid #c9c6b5; border-radius: 10px; background: transparent; color: #35362c }
+.ap-actions .ap-primary { border-color: #35362c; background: #35362c; color: white }
+.ap-actions .ap-primary:disabled { opacity: .6; cursor: progress }
+.ap-added { border-top: 1px solid #e3e0d2; padding-top: 6px }
+.ap-added ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 12px }
+.ap-added li { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+.ap-remove { flex: none; padding: 2px 8px; border: 1px solid #e0bcb3; border-radius: 8px; background: transparent; color: #b4422f; font-size: 12px }

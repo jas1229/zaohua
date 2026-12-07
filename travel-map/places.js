@@ -1,5 +1,13 @@
-import catalog from './data/destinations.json' with {type:'json'};
-import records from './data/trips.json' with {type:'json'};
+import baseCatalog from './data/destinations.json' with {type:'json'};
+import baseRecords from './data/trips.json' with {type:'json'};
+import { readAdditions } from './map-state.js';
+
+// Places and trips added on the page join the project's own data.
+export const additions = readAdditions(baseCatalog.map(place=>place.id));
+const baseTripIds = new Set(baseRecords.map(trip=>trip.id));
+additions.trips = additions.trips.filter(trip=>!baseTripIds.has(trip.id));
+const catalog = [...baseCatalog,...additions.destinations];
+const records = [...baseRecords,...additions.trips];
 
 export const labelSize = {min:60,max:150,initial:93};
 export const placeLabel = p => p.region && p.region!=='中国' ? p.region+'·'+p.name : p.name;
@@ -13,6 +21,7 @@ const destinations = catalog.map(place=>({
     ...item,id:item.id ?? item.art.split('/').pop().split('.')[0],
   })),
 }));
+export const catalogPlaces = destinations;
 export const wishPlaces = destinations.filter(place=>!visited.has(place.id));
 export const places = Object.fromEntries(destinations.filter(place=>visited.has(place.id)).map(place=>[place.id,place]));
 

@@ -1,11 +1,13 @@
 import { editAlbum } from './journal-actions.js';
+import { portableState } from './map-state.js';
+import { additions } from './places.js';
 
-const dataNode=document.querySelector('#travel-state');
-export const portable=dataNode ? JSON.parse(dataNode.textContent) : null;
+export const portable=portableState;
 // Keep the opening document shell, before the globe, dialogs and album forms mount.
 const shell=portable ? document.documentElement.cloneNode(true) : null;
 if(shell)shell.querySelector('#travel-state').textContent='';
-let revision=0, downloaded=0;
+// A map reopened after adding a place still holds changes nobody has downloaded yet.
+let revision=portable?.unsaved ? 1 : 0, downloaded=0, reopening=false;
 let writes=Promise.resolve();
 
 export function assetUrl(path) {
@@ -57,9 +59,18 @@ function serializeMap(template,state) {
   }
   const assets=Object.fromEntries(Object.entries(state.assets).filter(([path])=>paths.has(path)));
   const node=template.querySelector('#travel-state');
-  node.textContent=JSON.stringify({...state,assets}).replaceAll('<','\\u003c');
+  node.textContent=JSON.stringify({...state,assets,unsaved:state.unsaved || undefined}).replaceAll('<','\\u003c');
   try{return new Blob(['<!doctype html>\n',template.outerHTML],{type:'text/html;charset=utf-8'});}
   finally{node.textContent='';}
+}
+
+// Rebuild the single-file map with the new additions and open it in place of this one.
+export async function reopenPortable(additions,focus) {
+  await writes;
+  portable.additions=additions;
+  const file=serializeMap(shell,{...portable,unsaved:true,reopenFocus:focus ?? undefined});
+  reopening=true;
+  location.href=URL.createObjectURL(file);
 }
 
 export function mountExport(getAppliedSettings) {
@@ -67,7 +78,7 @@ export function mountExport(getAppliedSettings) {
   const notice=document.querySelector('#export-notice');
   let noticeTimer;
   if(portable)window.addEventListener('beforeunload',event=>{
-    if(revision!==downloaded){event.preventDefault();event.returnValue='';}
+    if(!reopening && revision!==downloaded){event.preventDefault();event.returnValue='';}
   });
   button.onclick=async()=>{
     button.disabled=true;
@@ -76,7 +87,7 @@ export function mountExport(getAppliedSettings) {
       let file;
       if(portable){
         await writes;
-        file=serializeMap(shell,portable);
+        file=serializeMap(shell,{...portable,unsaved:false,reopenFocus:undefined});
       }else{
         const response=await fetch(import.meta.env.BASE_URL+'travel-map.html',{cache:'no-store'});
         if(!response.ok)throw Error('读取地图失败');
@@ -85,6 +96,7 @@ export function mountExport(getAppliedSettings) {
         if(!node)throw Error('请重新构建地图后再导出');
         const state=JSON.parse(node.textContent);
         Object.assign(state,getAppliedSettings());
+        state.additions=additions;
         file=serializeMap(doc.documentElement,state);
       }
       const url=URL.createObjectURL(file),link=document.createElement('a');
