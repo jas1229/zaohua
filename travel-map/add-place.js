@@ -2,6 +2,7 @@ import './add-place.css';
 import { additions, catalogPlaces, placeLabel } from './places.js';
 import { portable, reopenPortable } from './portable-map.js';
 import { storeAdditions } from './map-state.js';
+import { nameAt, searchPlaces } from './geocode.js';
 
 const focusKey = 'travel-map.focus-after-add';
 const randomId = () => Math.random().toString(36).slice(2, 8).replace(/[^a-z0-9]/g, '') || 'x';
@@ -31,15 +32,24 @@ export function mountAddPlace({ container, homepage, locate, setPin }) {
       <select name="place" aria-label="选择地点"></select>
     </div>
     <div class="ap-new" hidden>
-      <label>名称<input name="name" maxlength="40" placeholder="例如 大理古城" autocomplete="off"></label>
+      <div class="ap-find">
+        <label>名称<input name="name" maxlength="40" placeholder="输入地名，例如 大理古城" autocomplete="off" enterkeyhint="search"></label>
+        <button type="button" class="ap-search">自动定位</button>
+      </div>
+      <output class="ap-status" aria-live="polite"></output>
+      <ul class="ap-results" hidden></ul>
       <label>国家/地区<input name="region" maxlength="24" placeholder="例如 中国" autocomplete="off" list="ap-regions"></label>
       <datalist id="ap-regions"></datalist>
       <div class="ap-coords">
         <label>经度<input name="lon" type="number" step="any" min="-180" max="180" inputmode="decimal"></label>
         <label>纬度<input name="lat" type="number" step="any" min="-90" max="90" inputmode="decimal"></label>
       </div>
+      <p class="ap-credit">地名查询使用 OpenStreetMap（需要联网）</p>
     </div>
-    <button type="button" class="ap-pick">在地球上点选</button>
+    <div class="ap-locate">
+      <button type="button" class="ap-pick">在地球上点选</button>
+      <button type="button" class="ap-here" hidden>用我现在的位置</button>
+    </div>
     <div class="ap-when">
       <label>年<input name="year" type="number" min="1900" max="2100" inputmode="numeric"></label>
       <label>月<select name="month"></select></label>
@@ -61,6 +71,7 @@ export function mountAddPlace({ container, homepage, locate, setPin }) {
   const form = dialog.querySelector('form');
   const { place: placeSelect, month: monthSelect, year, name, region, lon, lat, friends } = form.elements;
   const error = form.querySelector('.ap-error');
+  const canLocateMe = 'geolocation' in navigator && window.isSecureContext;
   form.querySelector('.ap-note').textContent = portable
     ? '添加后地图会立刻刷新。记得点右下角「保存地图」，把新文件存下来再转发给朋友。'
     : '添加的地点先存在这台设备的浏览器里，别人暂时看不到。点右下角「保存地图」导出文件，就能发给朋友，也能用来更新网页。';
@@ -89,7 +100,7 @@ export function mountAddPlace({ container, homepage, locate, setPin }) {
     form.elements.kind.value = value;
     form.querySelector('.ap-known').hidden = value !== 'known';
     form.querySelector('.ap-new').hidden = value !== 'new';
-    form.querySelector('.ap-pick').textContent = value === 'new' ? '在地球上点选位置' : '在地球上点选';
+    form.querySelector('.ap-here').hidden = value !== 'new' || !canLocateMe;
     showPin();
   }
   function showPin() {
@@ -102,6 +113,104 @@ export function mountAddPlace({ container, homepage, locate, setPin }) {
   }
   for (const radio of form.elements.kind) radio.onchange = () => setKind(radio.value);
   placeSelect.onchange = lon.oninput = lat.oninput = showPin;
+
+  // Auto-locate: search a name, use this device's position, or name a tapped spot.
+  const status = form.querySelector('.ap-status');
+  const results = form.querySelector('.ap-results');
+  const searchButton = form.querySelector('.ap-search');
+  let autoFilled = { name: '', region: '' };
+  function useCoords(coords) {
+    lon.value = String(coords[0]);
+    lat.value = String(coords[1]);
+    showPin();
+    homepage.focusCoords(coords);
+  }
+  function useNames(found, force) {
+    // Replace only what the user has not typed themselves.
+    for (const field of ['name', 'region']) {
+      const input = field === 'name' ? name : region;
+      if (found[field] && (force || !input.value.trim() || input.value === autoFilled[field])) {
+        input.value = found[field];
+        autoFilled[field] = found[field];
+      }
+    }
+  }
+  function choose(found) {
+    results.hidden = true;
+    results.replaceChildren();
+    useNames(found, true);
+    useCoords(found.coords);
+    status.textContent = '已定位到 ' + [found.region, found.name].filter(Boolean).join('·') + '，可以在地球上点选微调。';
+  }
+  async function search() {
+    const query = name.value.trim();
+    results.hidden = true;
+    if (!query) { status.textContent = '先输入地名，再点自动定位。'; name.focus(); return; }
+    const lower = query.toLowerCase();
+    const known = catalogPlaces.filter(place => [place.name, ...place.items.map(item => item.name)]
+      .some(label => label.toLowerCase().includes(lower) || lower.includes(label.toLowerCase()))).slice(0, 3);
+    searchButton.disabled = true;
+    status.textContent = '正在查找「' + query + '」…';
+    let found = [];
+    try { found = await searchPlaces(query); }
+    catch { status.textContent = known.length ? '' : '自动定位失败（可能没有联网），请在地球上点选位置。'; }
+    finally { searchButton.disabled = false; }
+    if (!known.length && found.length === 1) return choose(found[0]);
+    if (!known.length && !found.length) {
+      if (!status.textContent.startsWith('自动定位失败')) status.textContent = '没找到「' + query + '」，换个写法试试，或在地球上点选位置。';
+      return;
+    }
+    status.textContent = '选一个：';
+    results.replaceChildren(
+      ...known.map(place => {
+        const item = element('li');
+        const pickKnown = element('button', { type: 'button' });
+        pickKnown.append(element('strong', {}, '地图上已有：' + placeLabel(place)), element('span', {}, place.items[0]?.name ?? ''));
+        pickKnown.onclick = () => {
+          results.hidden = true;
+          status.textContent = '';
+          placeSelect.value = place.id;
+          setKind('known');
+        };
+        item.append(pickKnown);
+        return item;
+      }),
+      ...found.map(entry => {
+        const item = element('li');
+        const pickFound = element('button', { type: 'button' });
+        pickFound.append(element('strong', {}, entry.name), element('span', {}, entry.detail || entry.region));
+        pickFound.onclick = () => choose(entry);
+        item.append(pickFound);
+        return item;
+      }));
+    results.hidden = false;
+  }
+  async function nameSpot(coords) {
+    status.textContent = '正在识别这个位置的地名…';
+    try {
+      const found = await nameAt(coords);
+      if (found) {
+        useNames(found, false);
+        status.textContent = '这里是 ' + [found.region, found.name].filter(Boolean).join('·') + '，名称可以改成你想要的。';
+      } else status.textContent = '这里没有地名，请自己填写名称。';
+    } catch { status.textContent = '没能自动识别地名，请自己填写名称和国家/地区。'; }
+  }
+  searchButton.onclick = search;
+  name.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); search(); }
+  });
+  form.querySelector('.ap-here').onclick = () => {
+    status.textContent = '正在获取你的位置…';
+    navigator.geolocation.getCurrentPosition(position => {
+      const coords = [+position.coords.longitude.toFixed(2), +position.coords.latitude.toFixed(2)];
+      useCoords(coords);
+      nameSpot(coords);
+    }, failure => {
+      status.textContent = failure.code === failure.PERMISSION_DENIED
+        ? '没有定位权限。请在浏览器设置里允许这个网页使用位置，或在地球上点选。'
+        : '暂时拿不到位置，请稍后再试，或在地球上点选。';
+    }, { timeout: 15000, maximumAge: 600000 });
+  };
 
   function renderAdded() {
     const section = form.querySelector('.ap-added');
@@ -128,6 +237,8 @@ export function mountAddPlace({ container, homepage, locate, setPin }) {
 
   function open() {
     error.textContent = '';
+    status.textContent = '';
+    results.hidden = true;
     if (!year.value) year.value = String(new Date().getFullYear());
     if (!form.dataset.touched) monthSelect.value = String(new Date().getMonth() + 1);
     form.dataset.touched = '1';
@@ -186,7 +297,7 @@ export function mountAddPlace({ container, homepage, locate, setPin }) {
         lon.value = spot[0].toFixed(2);
         lat.value = spot[1].toFixed(2);
         setKind('new');
-        if (!name.value) setTimeout(() => name.focus(), 0);
+        nameSpot([+lon.value, +lat.value]);
       } else {
         barText.textContent = '要点在地球上哦。转动地球，再轻点一次。';
         return;

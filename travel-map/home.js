@@ -880,7 +880,7 @@ export function mountHome(canvas, view, home, draw, radius, centerY, shuttle, pa
     coverLabel(id) { coveredLabel = id; deferSpin(); redraw(); },
     setOpenDetail(handler) { openDetail = handler; },
     focusWish, setWishPickHandler(handler) { wishPicked = handler; },
-    wishStyle, redraw, layoutStops, paintStops, paintWishes, focusPlace,
+    wishStyle, redraw, layoutStops, paintStops, paintWishes, focusPlace, focusCoords,
     get focusedPlaces() { return playbackVisible || monthHighlighted ? replayFocus(selected,elapsed) : null; },
     get focusedStopIndex() { return monthVisits(selected)?.indexOf(currentVisit(selected,elapsed)) ?? -1; },
     overview() {

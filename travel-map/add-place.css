@@ -56,3 +56,20 @@ dialog.add-place::backdrop { background: #35362c33 }
 .ap-added ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 12px }
 .ap-added li { display: flex; align-items: center; justify-content: space-between; gap: 8px }
 .ap-remove { flex: none; padding: 2px 8px; border: 1px solid #e0bcb3; border-radius: 8px; background: transparent; color: #b4422f; font-size: 12px }
+.ap-find { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end }
+.ap-search { padding: 7px 12px; border: 1px solid #35362c; border-radius: 9px; background: #35362c; color: white; font-size: 13px; white-space: nowrap }
+.ap-search:disabled { opacity: .6; cursor: progress }
+.ap-status { font-size: 12px; line-height: 1.5; color: #6b6a5c; margin-top: -4px }
+.ap-status:empty { display: none }
+.ap-results { margin: -4px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; max-height: 210px; overflow: auto }
+.ap-results button {
+  display: grid; gap: 1px; width: 100%; padding: 6px 9px; border: 1px solid #c9c6b5; border-radius: 9px;
+  background: white; color: #35362c; text-align: left; font-size: 13px;
+}
+.ap-results button:hover { border-color: #35362c }
+.ap-results strong { font-weight: 500 }
+.ap-results span { font-size: 11px; color: #8d8b7b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ap-locate { display: flex; gap: 8px }
+.ap-locate button { flex: 1 }
+.ap-here { padding: 7px; border: 1px dashed #8d8b7b; border-radius: 10px; background: transparent; color: #35362c; font-size: 13px }
+.ap-credit { margin: -4px 0 0; font-size: 11px; color: #a3a190 }
